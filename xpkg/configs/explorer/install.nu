@@ -28,3 +28,8 @@ if $nu.os-info.name != windows {
 # "Show recently added apps" in Start has no per-user value; the policy is HKLM
 # (configs/install.nu runs elevated).
 ^reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer' /v HideRecentlyAddedApps /t REG_DWORD /d 1 /f | ignore
+
+# Free Win+V for Raycast's Clipboard History: DisabledHotkeys lists the letters
+# of Win+<letter> shortcuts Explorer stops registering. Takes effect after
+# Explorer restarts or the next sign-in.
+^reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' /v DisabledHotkeys /t REG_SZ /d V /f | ignore

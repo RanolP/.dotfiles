@@ -215,6 +215,35 @@ in
     };
   };
 
+  # Daily harness-quality stats: one line per finished KST day in
+  # ~/.local/state/harness-stats/daily.jsonl, with catch-up after sleep. The
+  # classifier calls need USER/LOGNAME (keychain login lookup) and
+  # CLAUDE_CONFIG_DIR; PATH reaches the claude mise shim. No RunAtLoad.
+  launchd.agents.harness-stats = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${pkgs.python3}/bin/python3"
+        "${../configs/claude/harness-stats.py}"
+      ];
+      StartCalendarInterval = [
+        {
+          Hour = 4;
+          Minute = 30;
+        }
+      ];
+      EnvironmentVariables = {
+        PATH = "${config.home.homeDirectory}/.local/share/mise/shims:${pkgs.git}/bin:/usr/bin:/bin";
+        HOME = config.home.homeDirectory;
+        USER = config.home.username;
+        LOGNAME = config.home.username;
+        CLAUDE_CONFIG_DIR = "${config.home.homeDirectory}/.claude-personal";
+      };
+      StandardOutPath = "${config.home.homeDirectory}/.local/state/harness-stats/launchd.out.log";
+      StandardErrorPath = "${config.home.homeDirectory}/.local/state/harness-stats/launchd.err.log";
+    };
+  };
+
   # Freezes (SIGSTOP) the largest agent-spawned process when memory pressure
   # leaves normal, one at a time, and never kills; it records the owning Claude
   # Code session and resumes (SIGCONT) once pressure stays normal for 60 s.

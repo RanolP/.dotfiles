@@ -15,6 +15,10 @@
     "parallel": {
       "type": "http",
       "url": "https://mcp.parallel.ai/mcp?login"
+    },
+    "sosumi": {
+      "type": "http",
+      "url": "https://sosumi.ai/mcp"
     }
   }
 }

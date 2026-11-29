@@ -55,6 +55,7 @@ packages = [
   "Rclone.Rclone",
   "ShareX.ShareX",
   "Smilegate.Stove",
+  "T3Tools.T3Code",
   "Tailscale.Tailscale",
   "Telegram.TelegramDesktop",
   "uutils.coreutils",

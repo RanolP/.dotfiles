@@ -68,11 +68,11 @@ Spawn `goldfish` with `kind: pick` and only three inputs: the step-1 reader and 
 
 ## 8. Render
 
-Assemble the picked rendering of each component into the real text in the transport's syntax, applying the transport file's mechanics (an Artifact page also loads the `artifact-design` skill for its page contract).
+Read [prose.md](prose.md) in full first, then assemble the picked rendering of each component into the real text in the transport's syntax, writing every sentence to its Claims rules and applying the transport file's mechanics (an Artifact page also loads the `artifact-design` skill for its page contract). The sentence review in step 9 catches what slips; it is not where the sentences are first made right.
 
 ## 9. Sentence review
 
-Spawn `goldfish` with `kind: sentence`, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding; deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
+Spawn `goldfish` with `kind: sentence`, the step-1 reader and task line, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding; deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
 
 Every process fact from step 3 and every finding left open goes into the chat reply, never into the text.
 

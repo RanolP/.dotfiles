@@ -1,13 +1,29 @@
 # Prose
 
-Sentence rules for step 9 of the articulate skill. The structure is already settled by steps 2-8; this pass changes sentences, not the shape. A goldfish reads this file and the rendered text, and returns `kind: sentence` findings.
+Sentence rules for steps 8 and 9 of the articulate skill: the calling session writes with them in step 8, and a goldfish reviews against them in step 9, returning `kind: sentence` findings. The structure is already settled by steps 2-7; these rules change sentences, not the shape.
 
 ## Reader stance
 
-- **Referent check** -- flag every noun phrase whose referent the text alone cannot resolve. A new concept or name gets a one-line definition plus one concrete example at first use; "the reader will know" is the author's curse, not evidence.
+- **Referent check** -- flag every noun phrase whose referent the named reader cannot resolve from the text plus what that reader already knows. A name new to that reader gets a one-line definition at first use; a term the reader works with daily gets none, since explaining it to them was marked down. Judge against the reader line, never against an imagined novice.
 - **First-read test** -- judge each paragraph as a tired engineer reading it once, with no second pass to recover a meaning.
 - **Emphasis economy** -- an exception to a stated invariant gets its own sentence, never a parenthesis; bold that no longer signals importance is decoration; baseline compliance stated as achievement is self-promotion -- cut it or reframe it as defect removal.
 - **Rendered text** -- judge what the transport displays: for HTML, the visible text (headings, body, table cells, captions, labels, `alt`, `title`, strings scripts insert).
+
+## Claims
+
+The user wrote these model answers while grading five models blind on 2026-11-25 (`docs/src/model-routing.md`, "Writing"); every rule below is a fault they marked in a losing draft.
+
+- **A problem is where, what it misses, what that allows.** "`daemon/acp-bridge.mjs`에서 `decidePermission`은 agy의 파일 편집만 검사한다. 하지만 셸 `execute` 요청은 조건 없이 허용하기 때문에 샌드박스 탈출이 가능하다." Two sentences; background, history and a restated mechanism go.
+- **Name the one cause.** "`~/.codex/config.toml`에 `max_depth = 2`가 명시되어 하위 에이전트를 쓸 수 있다." A second setting that does not cause the problem (`default_subagent_model`) stays out.
+- **A consequence nobody observed is a possibility.** "메인 세션이 모르는 작업이 넘어갈 수 있다", not "넘어간다".
+- **A fix is the action plus its purpose, in one line.** "agy의 셸 실행과 파일 편집을 거부하고, 읽기/리뷰에만 쓴다." State the new behavior; a before -> after comparison of the same setting was marked down.
+- **Say it once.** A sentence that repeats an earlier section under a new heading ("채택 근거" restating the problem and fix) goes, together with the heading.
+- **Only what answers the text's question.** A change that solves none of the stated problems ("기본 구현자" swapped in a permissions PR) leaves the text: "문제랑 동떨어진 해결책".
+- **Fold the evidence in; never comment on it.** A claim missing its basis gets the basis written into the sentence (the file, the number, the command), or the claim goes. A line such as "근거 없는 서술" or "(unverified)" addressed to the reader is the author's note left on the page.
+- **Write to the named reader, about the subject.** Explain nothing that reader already knows, and never describe the text to its own reader ("이 절은 ...를 설명한다"); "누구한테 설명하세요...?" was the verdict.
+- **Describe a property, not a directive.** A team message states what a thing is like ("싸지만 도구 고장을 보고하지 않는 경향이 있다"), not what readers should do ("확인하자"); it does not turn a finding into requests the commissioner never made.
+- **Open dry on the fact.** The first sentence is the fact itself ("11월 25일 ... 모델 카드를 비교했다."), not an announcement of what follows ("...두 가지와 참고 하나를 공유합니다").
+- **A heading or lead sentence carries the conclusion.** "구현은 gpt-6.1-sol이 맡는다", not "구현자 선택 기준"; criteria without the verdict leave "그래서 결론이 뭔데?".
 
 ## Language routing
 
@@ -56,7 +72,7 @@ For English text, three more checks:
 
 Each rule was earned by a real review:
 
-- **Define a label at or before its first use.** Letter labels ("Option A/B"), coined terms ("신원 블로커") and role abstractions ("정책 평면") mean nothing to a cold reader. Introduce the alternatives first, then the decision; prefer real names over letters. A coined term that must exist gets an inline definition at first use, plus a bottom glossary entry if used repeatedly.
+- **Define a label at or before its first use.** Session-coined letter labels ("Option A/B"), coined terms ("신원 블로커") and role abstractions ("정책 평면") mean nothing to a cold reader. Introduce the alternatives first, then the decision; prefer real names over letters. A coined term that must exist gets an inline definition at first use, plus a bottom glossary entry if used repeatedly.
 - **Describe the mechanism instead of naming the pattern.** "점진적으로 적용한다. 한 번에 갈아엎지 않고 하나씩 옮긴다" beats "Strangler Fig 패턴으로 간다".
 - **Concrete duties over abstract role-words.** "controller가 신원 확인·권한 검사·감사를 맡는다", not "controller가 정책 평면을 맡는다".
 - **Complete sentences; brevity from structure.** Em-dash/middot/arrow chains and "X = Y" noun fragments make the reader decompress -- telegraphic compression is not concision. One topic per bullet line, elaboration one level down as a sub-list.
@@ -69,7 +85,7 @@ Every command, signature, type, default and version claim is verified against so
 
 ## Severity
 
-- `high` -- the reader misreads or cannot resolve the sentence (an undefined label, a wrong fact, an ambiguous referent).
+- `high` -- the reader misreads or cannot resolve the sentence (an undefined label, a wrong fact, an ambiguous referent), or a Claims rule is broken (a restated section, an off-question item, a directive in place of a property).
 - `medium` -- the reader understands after a second read (order, 번역체, telegraphic compression).
 - `low` -- polish (a word choice, a mechanics slip).
 ---

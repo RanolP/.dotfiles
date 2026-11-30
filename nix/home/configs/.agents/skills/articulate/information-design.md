@@ -29,16 +29,15 @@ One dominant type per text; a text that needs two types is two documents linked 
 
 ### Status / design -- PR body, issue body, ADR, design doc -- "what's the state, what was decided, and why"
 
-- Shape: sections follow the order the decision was thought through:
-  1. **현황** (current state) -- a short callout: the options that existed, what was chosen, the one-line reason.
-  2. **문제 상황** (the problem) -- what hurts and the constraints that cannot move; the overall goal stated plainly, heavy examples demoted to one line under it.
-  3. **해결책 제안** (proposed solutions) -- each candidate side by side, each under its own heading carrying its own diagram, marked 채택/보류 (adopted/deferred) in the heading.
-  4. **채택 근거** (rationale) -- why the winner won and the loser was dropped, plus the conditions for revisiting.
-  5. **진행 상황** (progress) -- 된 것 / 해야 할 것 / 안 할 것 (done / to do / won't do), in step order.
-  6. Appendices after a divider: deferred plans, references, glossary.
+- Shape, as the user wrote the model answer in the 2026-11-25 blind writing test (`docs/src/model-routing.md`, "Writing"):
+  1. An opening of one to three sentences with no heading of its own: what changes and why, for this reader. A heading named 현황 (current state) above it was marked down.
+  2. **문제 상황** (the problem) -- one `###` per problem, each at most two sentences: where it sits (file, function, setting), what it does or misses, and what that lets happen. The model answer: "`daemon/acp-bridge.mjs`에서 `decidePermission`은 agy의 파일 편집만 검사한다. 하지만 셸 `execute` 요청은 조건 없이 허용하기 때문에 샌드박스 탈출이 가능하다." Five drafts at 383-750 characters all failed against its 85.
+  3. **해결 방안** (the fix) -- one line per action, each naming the action and its purpose: "agy의 셸 실행과 파일 편집을 거부하고, 읽기/리뷰에만 쓴다." Only actions that answer a problem above; a change that answers none goes to its own text.
+  4. **검증** (verification) -- what was checked and what it showed. "진행 상황" (progress) reads as a diary; 검증, 자가검수 and 체크리스트 are the names.
+  5. Appendices after a divider: deferred plans, references, glossary.
+- A design doc that weighed alternatives names the rejected one and its deciding reason in one line under 해결 방안. A separate 채택 근거 (rationale) section, or 채택/보류 marks in headings, only repeats what the problem and the fix already said; every draft that had one was failed.
 - The glossary is a footnote: at the bottom, unannounced -- the document opens with content, never a term table or "용어는 아래에 있다".
 - State uses checkboxes where the transport has them: done `- [x]`, remaining `- [ ]`, deferred plans also `- [ ]` so they stay trackable.
-- "안 할 것" states each rejection in one line and points at 채택 근거 rather than re-explaining it.
 - Watch for: a body that is one telegraphic term-dump ("X = Y" fragments, undefined labels like "Option A", pattern name-drops, glossary-first ordering -- see `prose.md`); status lines mixing done and pending in one sentence -- split them into the checklist; a deferred plan styled like the adopted one -- gate it visibly ("재검토 조건 충족 시").
 - A repo template overrides this order: keep its headers verbatim and fit the sections under them (`github-master` skill, `guides/pr.md`).
 
@@ -63,11 +62,11 @@ The design-review gallery follows its own skill instead.
 
 Each rule was earned by a real review.
 
-- **A flow is block coding, a structure is SVG.** A procedure or branch is a Scratch-style indented text tree in a plain fence -- `⚑ 사용자 입력이 들어오면`, then `┣━ 만약 〈조건〉이면` / `┃    ┗━ 동작`, one `→ 결과` line per branch value -- and it replaces both the flowchart and a table restating the same branches. A structure picture is an SVG drawn by hand from coordinates (rendered to PNG where the transport cannot show inline SVG). Mermaid's auto-layout places nodes where the reader does not expect them, so the reader follows a block-coding tree faster than the same flow as a chart.
+- **A mapping is a table; a flow is block coding; a structure is SVG.** A one-to-one mapping (task -> agent, setting -> effect) is a table, opened before the prose that justifies it; drawing it as a flow was marked "과해" (overdone) in the 2026-11-25 test while the summary table won. A procedure the reader steps through, with real branches, is a Scratch-style indented text tree in a plain fence -- `⚑ 사용자 입력이 들어오면`, then `┣━ 만약 〈조건〉이면` / `┃    ┗━ 동작`, one `→ 결과` line per branch value -- and it replaces both the flowchart and a table restating the same branches. A structure picture is an SVG drawn by hand from coordinates (rendered to PNG where the transport cannot show inline SVG). Mermaid's auto-layout places nodes where the reader does not expect them, so the reader follows a block-coding tree faster than the same flow as a chart.
 - **Show a design's direction, not its code.** A design explanation or old-vs-new comparison gives each side as short 개조식 (terse bullet-point) lines plus a diagram of what moved where; code appears only when a signature is itself the idea, at 1-3 lines. The exception is a summary section: one real old/new code pair per advantage, 4-10 lines a side (the matching `git diff -U1` hunk when it is one file), with only the point lines highlighted, because an abstract label such as "슬롯 둘 + seq" conveys nothing.
 - **A planning or handoff doc holds only what to do**: next steps, eventual work, and failed approaches with the reason each failed. Current state goes stale on the next commit, git log already holds what was done, and the code is the source of truth for structure, so "Current State", "What Was Done" and "Key Files" sections are cut.
 - **User-facing copy starts from the reader's persona.** Onboarding pages, reports and any screen an end user reads say what that reader can ask for, what happens on their side in plain words, and one easy next action; the system's own name, internal skill names and harness jargon come out. A non-engineer gets a sentence to paste back to Claude instead of a shell command, and each message is written for its own case rather than filled into a `"{X} 항목이 실패했어요"` template.
-- **Show a flow, a mapping or a change.** A 3+ step flow, a source -> generated mapping, or a before -> after transformation gets a diagram or a code pair rather than a paragraph.
+- **Show a flow or a mapping.** A 3+ step flow or a source -> generated mapping gets a table, a tree or a code pair rather than a paragraph. A before -> after pair appears only when the reader must act on the difference (migrate a call site, change a config); a PR or design text states the new behavior, since drafts that compared before and after were marked down.
 - **Use the transport's affordances.** A capability the transport file lists (task-list checkboxes, collapsible sections, callouts) carries its structure, so the prose does not have to.
 
 ## One label per thing

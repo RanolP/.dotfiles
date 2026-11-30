@@ -44,7 +44,7 @@ The prose read as a story; the schema shows a 3 x 3 comparison whose deciding at
 
 Keep only what the reader's task in step 1 needs. Too much information is the failure this step exists to prevent; the cut happens here, in the data and schema, before any wording. Put every datum through two questions and cut it on either: would the reader decide or act differently without it, and does the reader already know it? A report to the person who wrote the spec does not explain the spec back to them; the 2026-11-30 evaluation page spent a 7-row table restating the user's own design to the user, and its cut log read "Cut: nothing else of subject content".
 
-- The decision the reader makes is answered first, as a sentence, before any supporting detail: "아직 rebuild하면 안 된다: 새 파일이 git에 없어 빌드에서 빠진다." A page that lists every state and leaves the verdict to the reader has not cut.
+- The decision the reader makes is answered first, as a sentence, before any supporting detail: "지금 rebuild하면 실패할 수 있다: 새 파일 8개가 git에 없어 빌드에서 빠진다." A page that lists every state and leaves the verdict to the reader has not cut.
 - How a fact was checked is process; what the check showed is subject. "vitepress 1.6.4 플러그인과 대조했다", "검색하니" go; "`[[toc]]` 문법은 확인되지 않았다" stays when it changes the decision.
 
 - A process fact -- how the work was done, failed lookups, tools, agents, sessions, local paths, coverage of the author's own effort -- leaves the data. Send it to the chat reply when the commissioner needs it. A page written from inside the work once published "판정하지 못한 3개(...)는 상점 데이터가 없어서 빠졌어요", a 해요체 (polite chat register) coverage note to the commissioner, to readers who never saw the work.
@@ -59,7 +59,7 @@ Draw the component boundaries where the schema already divides: one component pe
 
 ## 5. Goldfish review of the structure
 
-Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the original what-we-have text exactly as it reached you, and the restructured data + schema + components. Revise against its findings and run it again until `clean: true`; after 3 rounds, carry the remaining findings into the chat reply.
+Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the original what-we-have text exactly as it reached you, and the restructured data + schema + components. Check each finding against the step-3 cut before revising: reject a `lost` or `too_much` finding that contradicts a cut made on the two questions, and log the rejection with its reason. The 2026-11-30 run accepted every `lost` finding and so put back the file list, the rule table and the implementation details step 3 had cut. Revise against the rest and run it again until no finding stands; after 3 rounds, carry the remaining findings into the chat reply.
 
 ## 6. Draft 2-4 renderings
 
@@ -75,7 +75,7 @@ Read [prose.md](prose.md) in full first, then assemble the picked rendering of e
 
 ## 9. Sentence review
 
-Spawn `goldfish` with `kind: sentence`, the step-1 reader and task line, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding; deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
+Spawn `goldfish` with `kind: sentence`, the step-1 reader and task line, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding that the step-2 data can satisfy; one that needs a fact the data lacks goes to the chat reply. Deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
 
 Every process fact from step 3 and every finding left open goes into the chat reply, never into the text.
 

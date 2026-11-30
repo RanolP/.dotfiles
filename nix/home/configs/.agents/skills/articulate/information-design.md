@@ -76,9 +76,9 @@ This section overrides the caption, label and figcaption advice in the built-in 
 
 - Give each heading, card, number and figure exactly one label. When it needs a note to be understood, rewrite the label until it carries the meaning alone.
 - Start each section with its heading; a category word above it (an eyebrow) is a second label.
-- Give each datum the prominence its articulate step-3 action earns. Data the reader only looks up when needed can be grouped into one dimmed block at the end; scattered among the rest, or styled like what the reader must act on, it costs the same read as an important line.
+- Give each datum the prominence its articulate step-3 action earns; a line styled like what the reader must act on costs the same read whatever it says.
 - Write a figcaption or an edge label only for a fact the picture cannot show by itself: an arrow label stays when it names a distinct relation ("retries on 5xx"), and goes when it restates the nodes it joins.
-- Put explanation in body text in the normal text color. Keep muted or small text for secondary metadata the reader acts on (a unit, a date, a source link) and for a dimmed look-up group.
+- Put explanation in body text in the normal text color. Keep muted or small text for secondary metadata the reader acts on (a unit, a date, a source link).
 - Before rendering, hide every muted or small line in your head: delete each one that is not a unit, a date, a source link or a scope statement when the page still makes sense without it.
 
 ## Schema to form

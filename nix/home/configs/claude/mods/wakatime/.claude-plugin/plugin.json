@@ -1,0 +1,8 @@
+{
+  "name": "wakatime",
+  "version": "0.1.0",
+  "description": "Sends WakaTime AI-activity heartbeats from the running Claude Code process, at most one per minute per session.",
+  "author": {
+    "name": "RanolP"
+  }
+}

@@ -454,6 +454,8 @@ in
       ".claude/mods/request".source = ./configs/claude/mods/request;
       # bg-compact: pre-compute a summary before the auto-compact limit so compaction is that summary plus the later messages
       ".claude/mods/bg-compact".source = ./configs/claude/mods/bg-compact;
+      # wakatime: in-process WakaTime heartbeat (replaces the claude-code-wakatime plugin, which spawned a node process per hook)
+      ".claude/mods/wakatime".source = ./configs/claude/mods/wakatime;
       # Reuse the Claude policy scripts; the Codex adapter translates tool payloads.
       ".codex/hooks/claude-hook-adapter.py" = {
         source = ./configs/codex/hooks/claude-hook-adapter.py;

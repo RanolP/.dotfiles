@@ -9,7 +9,7 @@ Information design comes before wording. Each step below produces one written ar
 
 ## 1. Transport, reader, task
 
-Write one line: the transport, the reader, and what the reader does with the text once they finish it.
+Write one line: the transport, the reader, what that reader already knows (a spec they wrote, a system they run daily), and the decision or action the reader takes once they finish the text.
 
 - A transport is the place the reader opens the text: GitHub PR body, Vitepress docs, Claude Artifact, Slack message. Markdown is a syntax several transports accept and each renders differently, so it is never the transport.
 - Load the transport's capability file from `transports/`: [github-pr-body](transports/github-pr-body.md), [vitepress-docs](transports/vitepress-docs.md), [claude-artifact](transports/claude-artifact.md), [slack-message](transports/slack-message.md). For a transport with no file, write `transports/<transport>.md` first, in the same form: what it can do ("can emphasize", "can make a table"), what it lacks, and the installed source each line came from, marking a line taken from memory "(unverified)".
@@ -42,7 +42,10 @@ The prose read as a story; the schema shows a 3 x 3 comparison whose deciding at
 
 ## 3. Cut to the reader's task
 
-Keep only what the reader's task in step 1 needs. Too much information is the failure this step exists to prevent; the cut happens here, in the data and schema, before any wording.
+Keep only what the reader's task in step 1 needs. Too much information is the failure this step exists to prevent; the cut happens here, in the data and schema, before any wording. Put every datum through two questions and cut it on either: would the reader decide or act differently without it, and does the reader already know it? A report to the person who wrote the spec does not explain the spec back to them; the 2026-11-30 evaluation page spent a 7-row table restating the user's own design to the user, and its cut log read "Cut: nothing else of subject content".
+
+- The decision the reader makes is answered first, as a sentence, before any supporting detail: "아직 rebuild하면 안 된다: 새 파일이 git에 없어 빌드에서 빠진다." A page that lists every state and leaves the verdict to the reader has not cut.
+- How a fact was checked is process; what the check showed is subject. "vitepress 1.6.4 플러그인과 대조했다", "검색하니" go; "`[[toc]]` 문법은 확인되지 않았다" stays when it changes the decision.
 
 - A process fact -- how the work was done, failed lookups, tools, agents, sessions, local paths, coverage of the author's own effort -- leaves the data. Send it to the chat reply when the commissioner needs it. A page written from inside the work once published "판정하지 못한 3개(...)는 상점 데이터가 없어서 빠졌어요", a 해요체 (polite chat register) coverage note to the commissioner, to readers who never saw the work.
 - A scope boundary that changes what the reader can conclude stays, as a fact about the subject ("covers PC titles only", "prices as of 2026-10-16").

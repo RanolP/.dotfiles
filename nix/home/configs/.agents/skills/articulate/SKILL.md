@@ -60,7 +60,7 @@ Keep only what the reader's task in step 1 needs. Too much information is the fa
 
 ## 4. Components from the schema
 
-Group by the step-3 action first: the 결정 component leads, each 경고 follows, and every 참고 datum shares one component at the end. Within those, draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
+The document type's section order from [information-design.md](information-design.md) holds, and the step-3 actions decide what enters each section and how it reads: the 결정 leads, a 경고 is phrased as a warning where it sits, and the 참고 data of every section gather in one component at the end, headed plainly "참고". A passed check the decision rests on is 결정 data, not 참고. Then draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
 
 ## 5. Goldfish review of the structure
 

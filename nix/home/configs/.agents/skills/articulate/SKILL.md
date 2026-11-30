@@ -58,9 +58,19 @@ Keep only what the reader's task in step 1 needs. Too much information is the fa
 
 The document type's section order from [information-design.md](information-design.md) holds, and the step-3 actions decide what enters each section, in what order, and how prominent it is: what the reader decides on leads. Then draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
 
-## 5. Goldfish review of the structure
+## 5. Goldfish exam on the structure
 
-Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the original what-we-have text exactly as it reached you, and the restructured data + schema + components. Check each finding against the step-3 cut before revising: reject a `lost` or `too_much` finding that contradicts a cut made on the two questions, and log the rejection with its reason. The 2026-11-30 run accepted every `lost` finding and so put back the file list, the rule table and the implementation details step 3 had cut. Revise against the rest and run it again until no finding stands; after 3 rounds, carry the remaining findings into the chat reply.
+The goldfish never sees the original; it takes an exam written from it. The user's design (2026-11-30): "goldfish가 시험을 보게 하는거지. what-we-have로 낸 시험."
+
+1. Write the exam from the what-we-have and the step-1 task: 3-8 questions this reader must answer to take their decision or action, phrased the way the reader would ask them ("지금 rebuild해도 되나? 안 되면 왜?", "rebuild 전에 내가 할 일은?"), never in the wording of the answer. Keep the answer key, each answer citing the what-we-have line it comes from, in the scratchpad.
+2. Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the restructured data + schema + components, and the exam questions. The original and the answer key stay with you.
+3. Grade the answers against the key:
+   - a wrong or "not in the text" answer -- the datum is missing or unclear; restore or rename it.
+   - a right answer pieced together from distant components -- the boundary or order is wrong; regroup.
+   - a component no question drew on -- the reader's task does not use it; cut it unless you can name the question it answers that the exam missed, and then add that question.
+4. Check each of the goldfish's own findings against the step-3 cut, rejecting one that undoes a cut made on the two questions and logging why.
+
+Revise, then spawn a fresh goldfish with the revised structure and the same exam; stop when every answer is right and no finding stands, or after 3 rounds with what remains carried into the chat reply.
 
 ## 6. Draft 2-4 renderings
 

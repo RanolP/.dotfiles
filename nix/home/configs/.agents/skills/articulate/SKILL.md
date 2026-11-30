@@ -63,14 +63,14 @@ The document type's section order from [information-design.md](information-desig
 The goldfish never sees the original; it takes an exam written from it. The user's design (2026-11-30): "goldfish가 시험을 보게 하는거지. what-we-have로 낸 시험."
 
 1. Write the exam from the what-we-have and the step-1 task: 3-8 questions this reader must answer to take their decision or action, phrased the way the reader would ask them ("지금 rebuild해도 되나? 안 되면 왜?", "rebuild 전에 내가 할 일은?"), never in the wording of the answer. Keep the answer key, each answer citing the what-we-have line it comes from, in the scratchpad.
-2. Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the restructured data + schema + components, and the exam questions. The original and the answer key stay with you.
+2. Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the restructured block, and the exam questions. The restructured block is one text: the cut data as named bullets, the schema, and the components, each component citing data by those names, since the goldfish never sees the step-2 ids. The original and the answer key stay with you.
 3. Grade the answers against the key:
    - a wrong or "not in the text" answer -- the datum is missing or unclear; restore or rename it.
    - a right answer pieced together from distant components -- the boundary or order is wrong; regroup.
    - a component no question drew on -- the reader's task does not use it; cut it unless you can name the question it answers that the exam missed, and then add that question.
 4. Check each of the goldfish's own findings against the step-3 cut, rejecting one that undoes a cut made on the two questions and logging why.
 
-Revise, then spawn a fresh goldfish with the revised structure and the same exam; stop when every answer is right and no finding stands, or after 3 rounds with what remains carried into the chat reply.
+Revise, then spawn a fresh goldfish with the revised structure and the same exam. Stop at the first round where every answer is right: apply that round's findings that pass the check in 4 without another round, since each fresh goldfish raises new findings and the loop never runs dry on them (the 2026-11-30 run answered 8/8 from round 1 and still drew 6, 7 and 7 findings). After 3 rounds with a wrong answer left, carry it into the chat reply.
 
 ## 6. Draft 2-4 renderings
 
@@ -86,7 +86,7 @@ Read [prose.md](prose.md) in full first, then assemble the picked rendering of e
 
 ## 9. Sentence review
 
-Spawn `goldfish` with `kind: sentence`, the step-1 reader and task line, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding that the step-2 data can satisfy; one that needs a fact the data lacks goes to the chat reply. Deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
+Spawn `goldfish` with `kind: sentence`, the step-1 reader and task line, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding that the step-2 data can satisfy; one that needs a fact the data lacks goes to the chat reply. A finding that undoes an earlier round's applied fix, or that adds or removes a component, is rejected and logged: the sentence review changes sentences, and the structure is settled by step 7. Deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
 
 Every process fact from step 3 and every finding left open goes into the chat reply, never into the text.
 

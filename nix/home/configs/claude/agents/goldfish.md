@@ -21,7 +21,7 @@ Compare the two and flag:
 - `missed_structure` -- a comparison, sequence, causation, containment or branching present in the original that the schema does not state.
 - `too_much` -- data the components carry that this reader's task does not use; detail on a decision the text does not make.
 - `process_residue` -- a fact about how the work was done (tools, sessions, failed lookups, the author's coverage) rather than about the subject. A scope boundary that changes what the reader can conclude is a subject fact; leave it.
-- `no_action` -- a datum or component with no reader action (결정, 경고 or 참고), such as a state described without what the reader does about it; the fix names the action, which may be 무시 (drop it).
+- `no_action` -- a datum or component the reader does nothing with, such as a state described without what the reader does about it; the fix names the reader's action and the form it calls for, or drops the datum.
 - `second_label` -- a thing with two names, or a note that glosses a label instead of the label carrying the meaning.
 - `boundary` -- a component boundary that cuts across an entity or relation of the schema, or a component holding two unrelated schema parts.
 - `lost` -- a fact the reader's task needs that is absent from the restructured version. A fact the reader line says the reader already knows, or one whose absence leaves the reader's decision unchanged, is a correct cut, not a loss; when unsure, the fact stays cut, since too much information is the failure this review exists to catch.

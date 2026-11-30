@@ -136,6 +136,17 @@ args = ["-s"]
 url = "https://github.com/rustdesk/rustdesk/releases/download/1.5.3/rustdesk-1.5.3-x86_64.exe"
 args = ["--silent-install"]
 
+# Rex (Superlogical) terminal, Windows preview; not on winget. The URL pins the
+# build the preview appcast (blob.superlogical.com/public/rex-win32/preview/appcast.xml)
+# listed on 2026-11-30, the one installed here; Rex updates itself after that,
+# so no `version`. The download is rex.exe itself, which has no silent flag:
+# `--install` ("Show Setup") opens its setup window, so a fresh machine needs a
+# click. It installs per user to %LOCALAPPDATA%\Superlogical\Rex; the key is its
+# ARP DisplayName. Settings: xpkg/configs/rex/install.nu.
+[direct."Rex"]
+url = "https://blob.superlogical.com/public/rex-win32/preview/Rex-0.1.1-551-x64.exe"
+args = ["--install"]
+
 # WSL distributions (`wsl --list --online` names). A missing one is installed
 # with `wsl --install <name> --no-launch`, then booted once as root to create
 # `user` (wheel, sudo), make it the default and write /etc/wsl.conf.

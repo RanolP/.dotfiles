@@ -18,10 +18,10 @@ The user wrote these model answers while grading five models blind on 2026-11-25
 - **A consequence nobody observed is a possibility.** "메인 세션이 모르는 작업이 넘어갈 수 있다", not "넘어간다".
 - **A fix is the action plus its purpose, in one line.** "agy의 셸 실행과 파일 편집을 거부하고, 읽기/리뷰에만 쓴다." State the new behavior; a before -> after comparison of the same setting was marked down.
 - **Say it once.** A sentence that repeats an earlier section under a new heading ("채택 근거" restating the problem and fix) goes, together with the heading.
-- **Only what answers the text's question.** A change that solves none of the stated problems ("기본 구현자" swapped in a permissions PR) leaves the text: "문제랑 동떨어진 해결책".
+- **Only what answers the text's question.** A change that solves none of the stated problems ("기본 구현자" swapped in a permissions PR) leaves the text: "문제랑 동떨어진 해결책". When that change still ships with the text (it sits in the same diff), tell the commissioner in the chat reply that it needs its own PR or message.
 - **Fold the evidence in; never comment on it.** A claim missing its basis gets the basis written into the sentence (the file, the number, the command), or the claim goes. A line such as "근거 없는 서술" or "(unverified)" addressed to the reader is the author's note left on the page.
 - **Write to the named reader, about the subject.** Explain nothing that reader already knows, and never describe the text to its own reader ("이 절은 ...를 설명한다"); "누구한테 설명하세요...?" was the verdict.
-- **Describe a property, not a directive.** A team message states what a thing is like ("싸지만 도구 고장을 보고하지 않는 경향이 있다"), not what readers should do ("확인하자"); it does not turn a finding into requests the commissioner never made.
+- **Describe a property, not a directive.** A team message states what a thing is like ("싸지만 도구 고장을 보고하지 않는 경향이 있다"), not what readers should do ("확인하자"), and the reader draws the action from the property. This holds even when the facts carry the author's proposal or request: in the 2026-11-25 test the facts said "확인하자고 제안한다" and "맡기지 말자고 요청한다", and the drafts that wrote those as 확인하자 or as requests were failed ("왜 요청을 하고 있음???"), while one that only said a proposal exists passed.
 - **Open dry on the fact.** The first sentence is the fact itself ("11월 25일 ... 모델 카드를 비교했다."), not an announcement of what follows ("...두 가지와 참고 하나를 공유합니다").
 - **A heading or lead sentence carries the conclusion.** "구현은 gpt-6.1-sol이 맡는다", not "구현자 선택 기준"; criteria without the verdict leave "그래서 결론이 뭔데?".
 

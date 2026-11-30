@@ -1,0 +1,77 @@
+# Prose
+
+Sentence rules for step 9 of the articulate skill. The structure is already settled by steps 2-8; this pass changes sentences, not the shape. A goldfish reads this file and the rendered text, and returns `kind: sentence` findings.
+
+## Reader stance
+
+- **Referent check** -- flag every noun phrase whose referent the text alone cannot resolve. A new concept or name gets a one-line definition plus one concrete example at first use; "the reader will know" is the author's curse, not evidence.
+- **First-read test** -- judge each paragraph as a tired engineer reading it once, with no second pass to recover a meaning.
+- **Emphasis economy** -- an exception to a stated invariant gets its own sentence, never a parenthesis; bold that no longer signals importance is decoration; baseline compliance stated as achievement is self-promotion -- cut it or reframe it as defect removal.
+- **Rendered text** -- judge what the transport displays: for HTML, the visible text (headings, body, table cells, captions, labels, `alt`, `title`, strings scripts insert).
+
+## Language routing
+
+- **English** -- the caller runs `slopless <file>` (or `slopless --stdin --stdin-filename <name>`; for HTML, the extracted visible text) before the review and fixes its findings; exit `1` means findings, not failure. Then Rules 2, 3 and 5.
+- **Korean (한국어)** -- detect AI tells and 번역체 (translationese -- English-shaped Korean) span by span, then Rules 2, 3, 4 and 5.
+- **Mixed** -- both, findings segmented by language.
+
+## Rule 2 -- Sentence order (given -> new)
+
+Source: Gopen & Swan, "The Science of Scientific Writing", *American Scientist* 78 (1990). Applies to English and Korean alike.
+
+- **Topic position holds the given.** Begin each sentence with information the reader already has -- from the previous sentence or the text so far.
+- **Stress position holds the new.** End the sentence with the new information to emphasize, so one sentence's end becomes the next sentence's start.
+- **Subject and verb close and early.** Keep the verb near its subject and near the front (in Korean, keep the subject near the predicate and the clauses before it short).
+- **Action in the verb.** "we measured latency", not "a measurement of latency was performed".
+
+A finding for this rule shows the reordered sentence.
+
+## Rule 3 -- Sentence craft
+
+Write each sentence to be read once.
+
+- **Compact** -- cut words that carry no information ("To use this feature, install the package first.").
+- **Concrete** -- specifics over vague qualifiers ("cuts cold-start latency from ~800ms to ~120ms", not "significantly improves performance").
+- **Consistent** -- one term per concept, one format per repeated element.
+- **Clear subject, active voice** -- name who does what.
+- **One idea per sentence** -- split sentences that chain claims with "and"/"but", and a sentence carrying more than two commas.
+- **Specific to this project** -- cut a sentence that would read unchanged in another project's docs, and a closing line that only sums up ("the rest follows", "it all falls out").
+
+For English text, three more checks:
+
+- **Google developer documentation style mechanics** -- the condition comes before the instruction; a procedure carries no "simply", "easy" or "quickly"; link text says where the link goes; headings are sentence case with one h1 and no skipped level; a list is introduced by a complete sentence; series take the serial comma; "etc." is replaced by the full list or "such as".
+- **Procedures follow ASD-STE100 (Simplified Technical English)** -- in a how-to, runbook or install steps, each sentence carries one action in at most about 20 words, a warning sits before the step it guards, and one action keeps one verb throughout.
+- **Global English for non-native readers** -- "only" and "not" sit next to the word they modify; a string of three or more nouns is broken up with a preposition; every "it", "this" and "which" points at one noun, never a whole clause; "that" stays in where it marks a clause; slashes and "(s)" become words; idioms and Latin abbreviations (e.g., i.e.) become plain words.
+
+## Rule 4 -- Korean prose (한국어 문서)
+
+- **Active, compact Korean over 번역체.** Rewrite overused "~되어진다", "~에 의해", "~에 대해": "이 함수가 데이터를 처리한다."
+- **Plain native Korean over needless 한자어 (Sino-Korean vocabulary) and 외래어 (foreign loanwords)**, keeping settled technical terms (캐시, 토큰, 빌드) as they are.
+- **Name the subject explicitly.** An ambiguous actor invites misreading.
+- **Uniform 조사 (case particles) and 어미 (verb endings)** -- one register per document, "~합니다" or "~한다".
+- **Roman script and code identifiers stay in their original form** -- `useState`, never "유즈스테이트".
+- **Write what a developer would say aloud to a colleague.** Replace metaphor and personification (`~가 산다`, `~를 진다`, `자를 댄다`) with the actor plus what it does: "`<useXxxEntry>`가 연령제한 숨김 판정도 한다", not "숨김은 `<useXxxEntry>` 안에만 산다". Turn a sentence that circles through a negated subject into what must happen for what result: "데이터 자체를 없애야 슬롯이 사라진다", not "행은 노출 판정을 스스로 하지 않는다". A sentence first thought in English and then carried over reads as 번역체 even when every word is Korean, and the reader snags on the sentence before the content.
+
+## Rule 5 -- Labels, jargon and compression
+
+Each rule was earned by a real review:
+
+- **Define a label at or before its first use.** Letter labels ("Option A/B"), coined terms ("신원 블로커") and role abstractions ("정책 평면") mean nothing to a cold reader. Introduce the alternatives first, then the decision; prefer real names over letters. A coined term that must exist gets an inline definition at first use, plus a bottom glossary entry if used repeatedly.
+- **Describe the mechanism instead of naming the pattern.** "점진적으로 적용한다. 한 번에 갈아엎지 않고 하나씩 옮긴다" beats "Strangler Fig 패턴으로 간다".
+- **Concrete duties over abstract role-words.** "controller가 신원 확인·권한 검사·감사를 맡는다", not "controller가 정책 평면을 맡는다".
+- **Complete sentences; brevity from structure.** Em-dash/middot/arrow chains and "X = Y" noun fragments make the reader decompress -- telegraphic compression is not concision. One topic per bullet line, elaboration one level down as a sub-list.
+- **Literal nouns over metaphor nouns.** In English text, flag substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star and flywheel used as a metaphor, and suggest the literal noun for the thing meant ("the CLI and the settings page", not "both surfaces"). The same word stays when it is the literal technical term (a test harness, a GPU vector).
+- **Cut meta-narration.** A sentence like "현재 상태는 `지금 구조` 절에 있다" repeats what headings already say.
+
+## Accuracy
+
+Every command, signature, type, default and version claim is verified against source; flag each one the text does not back and the reviewer cannot confirm.
+
+## Severity
+
+- `high` -- the reader misreads or cannot resolve the sentence (an undefined label, a wrong fact, an ambiguous referent).
+- `medium` -- the reader understands after a second read (order, 번역체, telegraphic compression).
+- `low` -- polish (a word choice, a mechanics slip).
+---
+
+*Rules 3, 4 and 5 are adapted from [toss/technical-writing](https://github.com/toss/technical-writing) ("개발자를 위한 글쓰기 기본기", technical-writing.dev), licensed CC BY-NC-SA 4.0, and shared under the same license.*

@@ -1,0 +1,81 @@
+---
+name: articulate
+description: Turn what we have (facts, findings, a design, a status) into text a reader other than the author opens -- a GitHub PR or issue body, Vitepress docs, a Claude Artifact page, a Slack message, a README, release notes. Designs the information first (data and schema, cut, components), then picks a rendering per component from the transport's capabilities, then renders and reviews the sentences. Use BEFORE drafting any such text.
+---
+
+# articulate
+
+Information design comes before wording. Each step below produces one written artifact the next step consumes; keep them in the scratchpad so a goldfish brief can quote them exactly.
+
+## 1. Transport, reader, task
+
+Write one line: the transport, the reader, and what the reader does with the text once they finish it.
+
+- A transport is the place the reader opens the text: GitHub PR body, Vitepress docs, Claude Artifact, Slack message. Markdown is a syntax several transports accept and each renders differently, so it is never the transport.
+- Load the transport's capability file from `transports/`: [github-pr-body](transports/github-pr-body.md), [vitepress-docs](transports/vitepress-docs.md), [claude-artifact](transports/claude-artifact.md), [slack-message](transports/slack-message.md). For a transport with no file, write `transports/<transport>.md` first, in the same form: what it can do ("can emphasize", "can make a table"), what it lacks, and the installed source each line came from, marking a line taken from memory "(unverified)".
+
+## 2. What we have: data, then schema
+
+The calling session writes this itself, because it holds the facts. Write two separate blocks:
+
+- **Data** -- the values and facts, each with its concrete number, identifier or quote.
+- **Schema** -- the shape of that data: the entities, each entity's attributes, cardinality (one, few, many), order (sequence, rank, time), and relations (comparison, causation, containment, branching, before/after).
+
+When the input is prose (a chat summary, notes, a user's paragraph), extract the structure it implies; the order the facts arrived in is the author's order, not the reader's. A comparison, a sequence, a cause and effect and a part/whole relation each become explicit schema.
+
+Worked example. Prose input: "We tried Redis first but its eviction dropped sessions under load, so we moved to Postgres, which is slower (p99 40ms vs 8ms) but never loses a row; Memcached was ruled out early because it has no persistence."
+
+```
+Data
+  Redis:     p99 8ms;  loses sessions under load (eviction); tried first; rejected
+  Postgres:  p99 40ms; loses no rows;                       adopted
+  Memcached: no persistence;                                ruled out before trial
+Schema
+  entity  session store (3 candidates)
+  attrs   p99 latency (ms), durability (loses data? why), outcome (adopted/rejected/ruled out)
+  rel     comparison across candidates on the same attributes
+  rel     causation: durability failure -> rejection
+  order   trial order is process history; the reader's order is outcome
+```
+
+The prose read as a story; the schema shows a 3 x 3 comparison whose deciding attribute is durability.
+
+## 3. Cut to the reader's task
+
+Keep only what the reader's task in step 1 needs. Too much information is the failure this step exists to prevent; the cut happens here, in the data and schema, before any wording.
+
+- A process fact -- how the work was done, failed lookups, tools, agents, sessions, local paths, coverage of the author's own effort -- leaves the data. Send it to the chat reply when the commissioner needs it. A page written from inside the work once published "판정하지 못한 3개(...)는 상점 데이터가 없어서 빠졌어요", a 해요체 (polite chat register) coverage note to the commissioner, to readers who never saw the work.
+- A scope boundary that changes what the reader can conclude stays, as a fact about the subject ("covers PC titles only", "prices as of 2026-10-16").
+- A detail spent on a decision this text does not make goes; each decision this text does make keeps its reason.
+- A change keeps its consequence for the reader ("change -> what this means for you"), and a bug keeps its concrete failure mode.
+- One label per thing: each entity, heading, number and figure gets one name. When something needs a note to be understood, change its name in the data until it carries the meaning alone ([information-design.md](information-design.md), "One label per thing").
+
+## 4. Components from the schema
+
+Draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
+
+## 5. Goldfish review of the structure
+
+Spawn `subagent_type: "goldfish"` with `kind: structure` and only three inputs: the step-1 reader and task line, the original what-we-have text exactly as it reached you, and the restructured data + schema + components. Revise against its findings and run it again until `clean: true`; after 3 rounds, carry the remaining findings into the chat reply.
+
+## 6. Draft 2-4 renderings
+
+Using the capability file from step 1, draft 2-4 renderings of the whole text. Each draft keeps the step-4 component boundaries and takes a separate idea for every component (a table, a timeline, a diagram, a block-coding tree, a checklist, sentences, a callout); two drafts that differ only in wording count as one. Give each draft an id (D1, D2, ...) and lay it out component by component.
+
+## 7. Goldfish picks per component
+
+Spawn `goldfish` with `kind: pick` and only three inputs: the step-1 reader and task line, the capability list, and the drafts laid out component by component. It returns one chosen draft id per component.
+
+## 8. Render
+
+Assemble the picked rendering of each component into the real text in the transport's syntax, applying the transport file's mechanics (an Artifact page also loads the `artifact-design` skill for its page contract).
+
+## 9. Sentence review
+
+Spawn `goldfish` with `kind: sentence`, the rendered text (or its file path) and the absolute path of this skill's [prose.md](prose.md). A goldfish reviews because it has never seen the work, so it reads every sentence the way the outside reader will. For English text, run `slopless` on the rendered text yourself first (goldfish has no shell) and fix its findings before the spawn. Apply each `high` and `medium` finding; deliver once a round returns no `high` finding, or after 3 rounds with the remaining findings named in the chat reply.
+
+Every process fact from step 3 and every finding left open goes into the chat reply, never into the text.
+
+## New API, CLI or package
+
+For a new shared API, CLI or package, write its usage README or tutorial, with real call examples, before the implementation, and agree it with the user. An awkward call shows up in an example while it is still cheap to change, and the examples then serve as the acceptance check the implementation must pass.

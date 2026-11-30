@@ -13,7 +13,7 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 - (warm-up) Give sibling workers the same agent type and model and a brief whose shared part comes first, byte-identical, the unit part after; spawn one, then the rest together once its `outputFile` shows its first assistant response, within 5 minutes, since the prompt cache exists only after a first request completes (`docs/src/harness.md` P12).
 - (report) Every `Stop when:` carries the defaults: an ambiguous instruction or target, a failed command or check, an abnormal exit, any system alert (memory pressure, a `resource-watchdog` stop). On one the worker sends `SendMessage` to `main` at once and waits for the reply.
 - (supervise) Read a running worker's state from its `outputFile` or transcript, redirect it with `SendMessage`, halt it with `TaskStop`; on a memory-pressure alert, find the worker that started the heavy process and stop it before anything else.
-- (review) Spend `prose-editor` or `code-reviewer` where it pays: text a person reads that outlives the task, or a diff that ships, gets a full review; lasting text only agents read gets a content check (conflicts with existing rules, dropped fields, wrong facts); what dies with the task gets none.
+- (review) Spend the `articulate` skill's goldfish reviews or `code-reviewer` where it pays: text a person reads that outlives the task, or a diff that ships, gets a full review; lasting text only agents read gets a content check (conflicts with existing rules, dropped fields, wrong facts); what dies with the task gets none.
 - (multi-step) State the whole step set in the reply before the first starts.
 - (typed result) When a result feeds another agent, a routing decision or a synthesis, name its exact fields and types, no prose wrapper; check the shape on receipt and on a mismatch `SendMessage` the same worker once.
 - (codex commit) A codex worker stages; main or the user's `!` commits, because the codex seatbelt sandbox blocks the keyboxd socket and signed commits fail inside it.
@@ -23,10 +23,9 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 ## Escalate one hard question to `oracle`, from a worker as readily as from main
 - WHEN committing to an approach that is expensive to reverse, or reporting done when that unlocks an irreversible step (prod migration, column drop, publish): spawn `subagent_type: "oracle"` with NO `model` param, passing `question:` and `context:`, from a worker or main, wherever the evidence sits; then state the verdict in your own words and surface any `suggest_more` other than `none`.
 
-## An Artifact page is written apart from the session that researched it
+## Reader-facing text goes through the `articulate` skill
 - (deliver) Ship a result the user opens or listens to (HTML page, wav/mp3 set) as a published Artifact link, audio uploaded as `asset: true` files the page plays; when the user objects to a local file, move that same page into an Artifact (2026-11-24: a blind TTS test handed over as a scratchpad path, then cut to a bare folder of mp3s).
-- Spawn `artifact-writer` with `page_facts` (subject content only), `reader`, `purpose`, `path`; every gap, exclusion, failed lookup, coverage note, tool detail and the writer's `returned_to_chat` items go in the chat reply.
-- Then each round spawns `artifact-coldread` (page path only) and `prose-editor` (page path, `reader`, `purpose`) in one message, `SendMessage`s both findings together to the same writer, and publishes once coldread is `clean: true` and prose-editor has no `high` finding; after 3 rounds, report the remaining findings instead.
+- Write an Artifact page, PR or issue body, doc or long message through skill `articulate`; its process facts and open findings go in the chat reply.
 - (live target) Publish only a complete state to an artifact the user shares, send probes to a fresh throwaway artifact, and read the user's version numbers back before acting (`docs/src/agent-incidents.md`, 2026-07-30).
 - (keep it current) A deliverable the user reads goes into the page they have open, not a side markdown file; republish in the same turn as every fix commit, labelling which build each recording shows.
 

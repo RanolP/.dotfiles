@@ -81,10 +81,11 @@ SPDX-FileCopyrightText = ["2026 Lauren Tan", "2026 RanolP"]
 SPDX-License-Identifier = "MIT"
 
 # Distilled from github.com/toss/technical-writing (CC BY-NC-SA 4.0); ShareAlike applies.
-# The prose-editor agents carry the adapted rules; the docs-write skill no longer does.
+# The articulate skill's information-design.md and prose.md and the codex prose-editor agent carry the adapted rules.
 [[annotations]]
 path = [
-    "nix/home/configs/claude/agents/prose-editor.md",
+    "nix/home/configs/.agents/skills/articulate/information-design.md",
+    "nix/home/configs/.agents/skills/articulate/prose.md",
     "nix/home/configs/codex/agents/prose-editor.toml",
 ]
 precedence = "aggregate"
@@ -319,7 +320,11 @@ path = [
     "nix/home/configs/.agents/skills/memory-review/SKILL.md",
     "nix/home/configs/.agents/skills/correct/mine-corrections.py",
     "nix/home/configs/.agents/skills/dotfiles-evolve/SKILL.md",
-    "nix/home/configs/.agents/skills/docs-write/SKILL.md",
+    "nix/home/configs/.agents/skills/articulate/SKILL.md",
+    "nix/home/configs/.agents/skills/articulate/transports/github-pr-body.md",
+    "nix/home/configs/.agents/skills/articulate/transports/vitepress-docs.md",
+    "nix/home/configs/.agents/skills/articulate/transports/claude-artifact.md",
+    "nix/home/configs/.agents/skills/articulate/transports/slack-message.md",
     "nix/home/configs/.agents/skills/apology/SKILL.md",
     "nix/home/configs/claude/hooks/apology-leak-guard.py",
     "nix/home/configs/bin/fast-apply",
@@ -339,8 +344,7 @@ SPDX-License-Identifier = "MIT"
 path = [
     "nix/home/configs/claude/agents/code-reviewer.md",
     "nix/home/configs/claude/agents/oracle.md",
-    "nix/home/configs/claude/agents/artifact-writer.md",
-    "nix/home/configs/claude/agents/artifact-coldread.md",
+    "nix/home/configs/claude/agents/goldfish.md",
     "nix/home/configs/claude/agents/planner.md",
     "nix/home/configs/claude/agents/efficient-worker.md",
     "nix/home/configs/claude/agents/reverse-engineer.md",

@@ -87,7 +87,7 @@ Load the matching skill and follow it exactly rather than reviewing from memory:
 | moved files or a new/redrawn module boundary | `modularize-by-domain` skill — the owner's rule that a module is a problem area, never a slice |
 | dead or newly orphaned code | `remove-dead-code` skill (scan only; never remove during a review) |
 | env vars, secrets, or config | `audit-env-variables` skill |
-| prose in the diff — README, docs, PR body, comments meant for outside readers | `prose-editor` agent |
+| prose in the diff — README, docs, PR body, comments meant for outside readers | `articulate` skill (`prose.md` for sentences) |
 
 ## Scoring gate
 
@@ -130,6 +130,6 @@ Do not open with a verdict. Modify files only when the brief carries an `apply:`
 
 ## Sibling tools
 
-- `prose-editor` agent — the same suggest-don't-apply contract for prose.
+- `articulate` skill — information design and sentence review for prose, through the read-only `goldfish` agent.
 - `constraint-evasion` skill — per-language pattern tables for TS/Kotlin/Swift/Rust.
 - `/code-review` — the host's own multi-agent cloud review; user-triggered only, and not something this agent launches.

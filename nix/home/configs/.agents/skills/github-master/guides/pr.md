@@ -38,7 +38,7 @@ The body answers one question: **what does the reviewer genuinely want to know?*
 
 **Show, don't narrate.** A diagram or a rendered screenshot goes *inside* the item it belongs to:
 
-- **Block coding** for flow and branching — an indented `┣━` / `┗━` text tree in a plain fence, per the `prose-editor` agent (Rule 5). A structure picture is a hand-drawn SVG rendered to PNG, because mermaid's auto-layout reads poorly. Diagram only what this PR does.
+- **Block coding** for flow and branching — an indented `┣━` / `┗━` text tree in a plain fence, per the `articulate` skill's `information-design.md` ("Structure rules", first item). A structure picture is a hand-drawn SVG rendered to PNG, because mermaid's auto-layout reads poorly. Diagram only what this PR does.
 - **Screenshot / rendered output** instead of describing UI in prose.
 - In Jira ADF, place the SVG with the `jira` CLI. A hosted image goes in as a `media` node with `type: "external"` through `jira edit queue`. A local file needs the human to upload it through the Jira web UI first, because the CLI has no upload path; `jira media ls -i KEY` then prints the id to position.
 - A fence that fails to parse shows the reader "Unable to render rich display" and nothing else. Render-check every fence before `gh pr create|edit` — inside a backtick markdown-string label, use a real newline, never `<br/>`.
@@ -68,7 +68,7 @@ Apply inline prose rules (from technical-writing's Korean rules):
 - **One term per concept** — never alternate 매개변수/인자/옵션 for the same thing.
 - **Expand an abbreviation on its first appearance.**
 
-A PR body is outside-facing prose: run a `prose-editor` agent pass (Korean pipeline) on it before publishing.
+A PR body is outside-facing prose: write it through the `articulate` skill.
 
 ## Link issues
 

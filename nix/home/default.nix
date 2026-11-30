@@ -236,7 +236,7 @@ let
     grill-me = localSkill "grill-me";
     prototype = localSkill "prototype";
     zoom-out = localSkill "zoom-out";
-    docs-write = localSkill "docs-write";
+    articulate = localSkill "articulate";
     modularize-by-domain = localSkill "modularize-by-domain";
     slopless = localSkill "slopless";
     remove-dead-code = localSkill "remove-dead-code";

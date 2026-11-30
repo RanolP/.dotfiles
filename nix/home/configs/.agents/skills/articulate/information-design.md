@@ -1,0 +1,101 @@
+# Information design
+
+Structure knowledge for steps 2-6 of the articulate skill: which document type the text is, how a page is organized, and which form each part of the schema takes.
+
+## Document types
+
+One dominant type per text; a text that needs two types is two documents linked to each other.
+
+### Tutorial -- "teach me to do this, step by step"
+
+- Shape: a concrete, runnable end-to-end path, one happy path only. Start from a clean state the reader can actually reach, and say what that state is. Every step is verifiable ("you should now see X"), no step depends on knowledge not yet given, and it ends with a working result the reader can confirm.
+- Watch for: option branches ("or, if you prefer Y...") -- cut them or move them to a linked how-to; steps that silently assume installed tools or prior configuration; theory taught mid-step -- link a concept doc instead.
+
+### Concept / explanation -- "help me understand why/how it works"
+
+- Shape: open with why the topic matters to this reader, then the mental model before the mechanics. Build each concept on the previous one, with no forward references to ideas not yet introduced. Use analogies and diagrams for structure prose can't carry. Separate "what it does" from "why it's designed this way", and take a position on the design: the constraint that forced it and the alternative it beat. A reference states facts only.
+- A "how does X work" answer runs Overview / How it works / Where things live (`file:line`) / Gotchas.
+- Watch for: how-to drift (explaining turns into instructing -- explain, and link a how-to for the task); mechanics before model; unearned abstraction -- every abstract claim gets a concrete example.
+
+### How-to -- "I have a specific task -- unblock me"
+
+- Shape: the title names the exact problem; preconditions come up front. The shortest correct path comes first, assuming the reader knows the domain. Alternatives and trade-offs come only after the main path. Error-prone steps show exact commands and expected output, and name the failure modes.
+- Watch for: tutorial drift (teaching instead of unblocking); a "main path" that secretly branches -- pick one and demote the rest; preconditions discovered halfway through.
+
+### Reference -- "let me look up an exact fact"
+
+- Shape: structured for scanning -- tables, signatures, one uniform entry layout, no narration. Complete coverage of the surface, since a reference with holes is worse than none. Types, signatures and defaults verified against source, not memory. Examples for non-obvious entries only.
+- Watch for: opinion or tutorial drift ("you probably want..."); entry structure that varies between items; unverified defaults and version claims.
+
+### Status / design -- PR body, issue body, ADR, design doc -- "what's the state, what was decided, and why"
+
+- Shape: sections follow the order the decision was thought through:
+  1. **현황** (current state) -- a short callout: the options that existed, what was chosen, the one-line reason.
+  2. **문제 상황** (the problem) -- what hurts and the constraints that cannot move; the overall goal stated plainly, heavy examples demoted to one line under it.
+  3. **해결책 제안** (proposed solutions) -- each candidate side by side, each under its own heading carrying its own diagram, marked 채택/보류 (adopted/deferred) in the heading.
+  4. **채택 근거** (rationale) -- why the winner won and the loser was dropped, plus the conditions for revisiting.
+  5. **진행 상황** (progress) -- 된 것 / 해야 할 것 / 안 할 것 (done / to do / won't do), in step order.
+  6. Appendices after a divider: deferred plans, references, glossary.
+- The glossary is a footnote: at the bottom, unannounced -- the document opens with content, never a term table or "용어는 아래에 있다".
+- State uses checkboxes where the transport has them: done `- [x]`, remaining `- [ ]`, deferred plans also `- [ ]` so they stay trackable.
+- "안 할 것" states each rejection in one line and points at 채택 근거 rather than re-explaining it.
+- Watch for: a body that is one telegraphic term-dump ("X = Y" fragments, undefined labels like "Option A", pattern name-drops, glossary-first ordering -- see `prose.md`); status lines mixing done and pending in one sentence -- split them into the checklist; a deferred plan styled like the adopted one -- gate it visibly ("재검토 조건 충족 시").
+- A repo template overrides this order: keep its headers verbatim and fit the sections under them (`github-master` skill, `guides/pr.md`).
+
+### Bug report and proposed-design pages
+
+The design-review gallery follows its own skill instead.
+
+- Lead with numbered, one-line reproduction conditions (R1, R2: screen, action, browser, trigger expression, measured symptom, devices checked), then numbered to-be items (T1, T2) tagged [확정] (settled), [필수] (required) or [결정 필요] (decision needed), the last with each candidate's numbers.
+- Draw each as-is and to-be screen as an SVG built from the source's style values (size, spacing, token colors, alignment), and leave background, fix history, diffs and capture sections out.
+- When a draft needs a capture for review, render it as local HTML showing current and proposed side by side, light theme forced and only the requested figure area kept, through a capture copy that injects `data-theme="light"` and hides the surrounding elements.
+
+## Rule 1 -- Information architecture
+
+1. **One thing per page.** A page answers one question; "Also, ..." signals a second page.
+2. **Overview first.** Open with what this is, who it's for, and what the reader can do after.
+3. **Predictable.** Conventional section order, names and structure for the type; surprise is friction.
+4. **Value first.** The most useful information leads the page and each section; caveats and background come later.
+5. **Headings carry the outline.** The doc is understandable from headings alone; make them specific and parallel.
+6. **Detail where it counts.** Slow down on error-prone steps: exact command, expected output, failure modes.
+
+## Structure rules
+
+Each rule was earned by a real review.
+
+- **A flow is block coding, a structure is SVG.** A procedure or branch is a Scratch-style indented text tree in a plain fence -- `⚑ 사용자 입력이 들어오면`, then `┣━ 만약 〈조건〉이면` / `┃    ┗━ 동작`, one `→ 결과` line per branch value -- and it replaces both the flowchart and a table restating the same branches. A structure picture is an SVG drawn by hand from coordinates (rendered to PNG where the transport cannot show inline SVG). Mermaid's auto-layout places nodes where the reader does not expect them, so the reader follows a block-coding tree faster than the same flow as a chart.
+- **Show a design's direction, not its code.** A design explanation or old-vs-new comparison gives each side as short 개조식 (terse bullet-point) lines plus a diagram of what moved where; code appears only when a signature is itself the idea, at 1-3 lines. The exception is a summary section: one real old/new code pair per advantage, 4-10 lines a side (the matching `git diff -U1` hunk when it is one file), with only the point lines highlighted, because an abstract label such as "슬롯 둘 + seq" conveys nothing.
+- **A planning or handoff doc holds only what to do**: next steps, eventual work, and failed approaches with the reason each failed. Current state goes stale on the next commit, git log already holds what was done, and the code is the source of truth for structure, so "Current State", "What Was Done" and "Key Files" sections are cut.
+- **User-facing copy starts from the reader's persona.** Onboarding pages, reports and any screen an end user reads say what that reader can ask for, what happens on their side in plain words, and one easy next action; the system's own name, internal skill names and harness jargon come out. A non-engineer gets a sentence to paste back to Claude instead of a shell command, and each message is written for its own case rather than filled into a `"{X} 항목이 실패했어요"` template.
+- **Show a flow, a mapping or a change.** A 3+ step flow, a source -> generated mapping, or a before -> after transformation gets a diagram or a code pair rather than a paragraph.
+- **Use the transport's affordances.** A capability the transport file lists (task-list checkboxes, collapsible sections, callouts) carries its structure, so the prose does not have to.
+
+## One label per thing
+
+This section overrides the caption, label and figcaption advice in the built-in `artifact-design` and `artifact-diagramming` skills and in the `visual-explainer` skill. A second label tells the reader the first one did not land, and small muted text still costs them a read.
+
+- Give each heading, card, number and figure exactly one label. When it needs a note to be understood, rewrite the label until it carries the meaning alone.
+- Start each section with its heading; a category word above it (an eyebrow) is a second label.
+- Write a figcaption or an edge label only for a fact the picture cannot show by itself: an arrow label stays when it names a distinct relation ("retries on 5xx"), and goes when it restates the nodes it joins.
+- Put explanation in body text in the normal text color. Keep muted or small text for secondary metadata the reader acts on (a unit, a date, a source link).
+- Before rendering, hide every muted or small line in your head: delete each one that is not a unit, a date, a source link or a scope statement when the page still makes sense without it.
+
+## Schema to form
+
+Pick the form from the schema's shape and the transport's capabilities; each row is a starting idea for a step-6 draft, not the only one.
+
+| Schema shape | Form when the capability exists | Fallback |
+|---|---|---|
+| entities x shared attributes (3+ columns, a different kind of thing per row) | table | one block per entity with the same attribute order |
+| one value changing (A to B) | one `A -> B (-N%p)` line | the same line |
+| ordered events in time | timeline or numbered list | numbered list |
+| steps the reader performs | numbered steps, each with its expected result | numbered steps |
+| branches, conditions | block-coding tree in a plain fence | the same tree |
+| part / whole, containment | nested list, or an SVG diagram of what sits inside what | nested list |
+| cause -> forced actions | the cause as a parent item, each action as a sub-item | the same nesting |
+| quantities compared across many items | chart (SVG) | sorted table or sorted list |
+| done / to do / won't do | task-list checkboxes | three labelled lists |
+| one claim with its reason | a sentence | a sentence |
+---
+
+*The document types, Rule 1 and the structure rules are adapted from [toss/technical-writing](https://github.com/toss/technical-writing) ("개발자를 위한 글쓰기 기본기", technical-writing.dev), licensed CC BY-NC-SA 4.0, and shared under the same license.*

@@ -76,8 +76,9 @@ This section overrides the caption, label and figcaption advice in the built-in 
 
 - Give each heading, card, number and figure exactly one label. When it needs a note to be understood, rewrite the label until it carries the meaning alone.
 - Start each section with its heading; a category word above it (an eyebrow) is a second label.
+- Dim the 참고 (reference) group from articulate step 3 as one block at the end, in muted text where the transport can mute; a 참고 line scattered among the rest, or styled like a 결정 or 경고 line, costs the reader the same read as an important one.
 - Write a figcaption or an edge label only for a fact the picture cannot show by itself: an arrow label stays when it names a distinct relation ("retries on 5xx"), and goes when it restates the nodes it joins.
-- Put explanation in body text in the normal text color. Keep muted or small text for secondary metadata the reader acts on (a unit, a date, a source link).
+- Put explanation in body text in the normal text color. Keep muted or small text for secondary metadata the reader acts on (a unit, a date, a source link) and for the 참고 group.
 - Before rendering, hide every muted or small line in your head: delete each one that is not a unit, a date, a source link or a scope statement when the page still makes sense without it.
 
 ## Schema to form

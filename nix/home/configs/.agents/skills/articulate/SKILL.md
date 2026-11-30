@@ -44,6 +44,11 @@ The prose read as a story; the schema shows a 3 x 3 comparison whose deciding at
 
 Keep only what the reader's task in step 1 needs. Too much information is the failure this step exists to prevent; the cut happens here, in the data and schema, before any wording. Put every datum through two questions and cut it on either: would the reader decide or act differently without it, and does the reader already know it? A report to the person who wrote the spec does not explain the spec back to them; the 2026-11-30 evaluation page spent a 7-row table restating the user's own design to the user, and its cut log read "Cut: nothing else of subject content".
 
+- Give every datum that survives the two questions the reader's action, and write it for that action; a sentence with no action fails as "어쩌라고?". The user's rule (2026-11-30), on a page line that only described a state ("codex 쪽 prose-editor 참조 2곳은 그대로 남았다"): "서술하지 말고 행위를 떠올려라 ... 모든 문장은 목적이 있어야 한다".
+  - **결정** (decide) -- the verdict and the facts it rests on; it leads the text.
+  - **경고** (warn) -- rewritten as a warning: what breaks, when, and what the reader does about it.
+  - **참고** (reference) -- not important enough to act on: grouped together at the end and dimmed where the transport can.
+  - **무시** (ignore) -- never written at all.
 - The decision the reader makes is answered first, as a sentence, before any supporting detail: "지금 rebuild하면 실패할 수 있다: 새 파일 8개가 git에 없어 빌드에서 빠진다." A page that lists every state and leaves the verdict to the reader has not cut.
 - How a fact was checked is process; what the check showed is subject. "vitepress 1.6.4 플러그인과 대조했다", "검색하니" go; "`[[toc]]` 문법은 확인되지 않았다" stays when it changes the decision.
 
@@ -55,7 +60,7 @@ Keep only what the reader's task in step 1 needs. Too much information is the fa
 
 ## 4. Components from the schema
 
-Draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
+Group by the step-3 action first: the 결정 component leads, each 경고 follows, and every 참고 datum shares one component at the end. Within those, draw the component boundaries where the schema already divides: one component per entity group, per relation the reader acts on, or per ordered sequence. Name each component and list the data it holds. [information-design.md](information-design.md) holds the document types, the section order for status and design texts, and the schema-to-form map.
 
 ## 5. Goldfish review of the structure
 

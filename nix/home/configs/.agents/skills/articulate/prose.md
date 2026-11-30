@@ -17,6 +17,7 @@ The user wrote these model answers while grading five models blind on 2026-11-25
 - **Name the one cause.** "`~/.codex/config.toml`에 `max_depth = 2`가 명시되어 하위 에이전트를 쓸 수 있다." A second setting that does not cause the problem (`default_subagent_model`) stays out.
 - **A consequence nobody observed is a possibility.** "메인 세션이 모르는 작업이 넘어갈 수 있다", not "넘어간다".
 - **A fix is the action plus its purpose, in one line.** "agy의 셸 실행과 파일 편집을 거부하고, 읽기/리뷰에만 쓴다." State the new behavior; a before -> after comparison of the same setting was marked down.
+- **Every sentence has a purpose.** Write each sentence for the reader action articulate step 3 gave its datum: a 경고 says what breaks and what to do, a 참고 sits in the dimmed group, and a sentence that only describes a state the reader does nothing about is cut ("어쩌라고?").
 - **Say it once.** A sentence that repeats an earlier section under a new heading ("채택 근거" restating the problem and fix) goes, together with the heading.
 - **Only what answers the text's question.** A change that solves none of the stated problems ("기본 구현자" swapped in a permissions PR) leaves the text: "문제랑 동떨어진 해결책". When that change still ships with the text (it sits in the same diff), tell the commissioner in the chat reply that it needs its own PR or message.
 - **Fold the evidence in; never comment on it.** A claim missing its basis gets the basis written into the sentence (the file, the number, the command), or the claim goes. A line such as "근거 없는 서술" or "(unverified)" addressed to the reader is the author's note left on the page.

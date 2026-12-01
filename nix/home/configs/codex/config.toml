@@ -130,7 +130,7 @@ trusted_hash = "sha256:112dc6851ce7a42e08f21563e6394cfc7fc45a9b2df44d53b642a30d5
 enabled = true
 
 [mcp_servers.atlassian]
-url = "https://mcp.atlassian.com/v1/mcp/authv2"
+url = "https://mcp.atlassian.com/v2/mcp"
 
 [mcp_servers.figma]
 url = "https://mcp.figma.com/mcp"

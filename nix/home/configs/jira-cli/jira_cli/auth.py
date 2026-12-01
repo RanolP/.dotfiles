@@ -13,12 +13,19 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
-MCP_URL = "https://mcp.atlassian.com/v1/mcp"
-REGISTER_URL = "https://cf.mcp.atlassian.com/v1/register"
-AUTHORIZE_URL = "https://mcp.atlassian.com/v1/authorize"
-TOKEN_URL = "https://cf.mcp.atlassian.com/v1/token"
+# v2 endpoint; the v1 endpoints stop working 2027-03-01. v2 delegates OAuth to
+# auth.atlassian.com, read from
+# https://mcp.atlassian.com/.well-known/oauth-protected-resource/v2/mcp.
+MCP_URL = "https://mcp.atlassian.com/v2/mcp"
+_AUTH_SERVER = "https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3"
+REGISTER_URL = f"{_AUTH_SERVER}/dcr/register"
+AUTHORIZE_URL = "https://auth.atlassian.com/authorize"
+TOKEN_URL = "https://auth.atlassian.com/oauth/token"
 PROTOCOL_VERSION = "2025-06-18"
-SCOPES = "read:jira-work write:jira-work offline_access"
+SCOPES = (
+    "read:me read:account offline_access "
+    "read:jira:agent-interface write:jira:agent-interface search:jira:agent-interface"
+)
 CALLBACK_PORT = 8765
 
 CONFIG_DIR = os.path.expanduser("~/.config/jira-cli")
@@ -114,7 +121,9 @@ def _register_client():
 
 def login(force=False):
     creds = _read_creds() or {}
-    client_id = None if force else creds.get("client_id")
+    # A client registered at another server (the v1 endpoint) is unknown here.
+    same_server = creds.get("register_url") == REGISTER_URL
+    client_id = None if force or not same_server else creds.get("client_id")
     if not client_id:
         client_id = _register_client()
         print(f"  registered client_id={client_id}")
@@ -186,6 +195,7 @@ def login(force=False):
 
     creds.update(tok)
     creds["client_id"] = client_id
+    creds["register_url"] = REGISTER_URL
     creds["obtained_at"] = int(time.time())
     _write_creds(creds)
     print(f"✓ 인증 완료 — {CRED_PATH} (0600), scope={tok.get('scope')}")

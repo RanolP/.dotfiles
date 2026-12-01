@@ -9,7 +9,7 @@ A discipline for hard bugs. Skip a phase only with explicit justification.
 ## Phase 1: Build a feedback loop
 Start from fresh `origin/<default branch>`: fetch, check it out (or a worktree of it), and run the report's steps there first. When the bug is already gone, report "does not reproduce at `<sha>`" with the command you ran and stop.
 
-Reproduce on the surface the report names, yourself: `agent-device` for an app, `agent-browser` for a web page, the CLI for a CLI, per the `ui-automation` skill. Drive it as far as the tools reach, synthesize the trigger or tighten conditions when it will not fire, and ask the user to reproduce only with the specific thing the tools cannot reach (hardware, an account, a physical gesture) named in the request.
+Reproduce on the surface the report names, yourself: `agent-device` for an app, `ego-browser` for a web page, the CLI for a CLI, per the `ui-automation` skill. Drive it as far as the tools reach, synthesize the trigger or tighten conditions when it will not fire, and ask the user to reproduce only with the specific thing the tools cannot reach (hardware, an account, a physical gesture) named in the request.
 
 This is the skill -- a fast, deterministic, agent-runnable pass/fail signal for the bug. Everything else just consumes it. Spend disproportionate effort here; be aggressive, refuse to give up.
 

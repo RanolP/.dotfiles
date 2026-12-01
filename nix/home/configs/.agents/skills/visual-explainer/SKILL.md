@@ -33,11 +33,14 @@ Source-reading misses the defects that matter: the diagram skills reviewed for t
 Render headless in a session of your own, so no window comes to the front:
 
 ```
-export AGENT_BROWSER_SESSION=vx-$RANDOM
-agent-browser batch --bail "set viewport 1200 800" "open file:///abs/visual.html" "set media light" "screenshot /abs/out/light-1200.png"
+ego-browser skill    # run first: it prints the version-matched call shapes
+ego-browser nodejs <<'EOF'
+// own Space; open file:///abs/visual.html, set viewport 1200x800 and light media,
+// screenshot to /abs/out/light-1200.png
+EOF
 ```
 
-Repeat with `set media dark` and with `set viewport 400 800`, then `agent-browser close`. Open a bare `.svg` file directly; `qlmanage -t -s 1400 -o <dir> <file>` is the fallback renderer when the browser is unavailable (light only).
+Repeat with dark media and with a 400x800 viewport (`ego-browser skill` shows how to set both), then close the Space with `ego.closeTaskSpace`. Open a bare `.svg` file directly; `qlmanage -t -s 1400 -o <dir> <file>` is the fallback renderer when the browser is unavailable (light only).
 
 Each round:
 

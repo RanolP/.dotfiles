@@ -1,4 +1,4 @@
-// Usage: set window.__DR_SELECTORS to CSS selectors, then run `agent-browser eval --stdin < scripts/measure-web.js`.
+// Usage: set window.__DR_SELECTORS to CSS selectors, then evaluate this file on the page from an `ego-browser nodejs` snippet.
 (() => {
   const selectors = window.__DR_SELECTORS;
   if (!Array.isArray(selectors)) throw new Error('set window.__DR_SELECTORS to an array of CSS selectors before running measure-web.js');

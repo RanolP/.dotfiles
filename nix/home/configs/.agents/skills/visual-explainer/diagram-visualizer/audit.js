@@ -1,6 +1,6 @@
 // Measures rules.md on the page as the browser rendered it, so an
 // overlap or overflow that the source hides shows up as a number.
-// Run on the open page: agent-browser --session vd eval --stdin < audit.js
+// Run on the open page: paste this file into an `ego-browser nodejs` snippet that evaluates it on the open tab
 // Prints {fail:[...], info:{...}}; an empty fail list means every rule held.
 // Markup it reads (template.html): <svg class="vd" viewBox>,
 // g.node > rect|polygon + text, g.callout > circle + text, path.edge (data-flow="backward" for a

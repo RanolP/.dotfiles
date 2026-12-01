@@ -11,7 +11,7 @@
 #
 # --asis / --tobe take the directory the run recorded into; every *.mp4 and
 # *.webm inside is concatenated in filename order (agent-device writes mp4 and
-# splits a recording longer than 180s into chunks; agent-browser writes webm).
+# splits a recording longer than 180s into chunks; a web recording is webm).
 #
 # steps.tsv is optional and has one row per step, tab separated:
 #   start_seconds<TAB>end_seconds<TAB>label<TAB>differs(0|1)
@@ -48,7 +48,7 @@ concat_side() { # concat_side <dir> <out.mp4>
   local dir=$1 out=$2 n
   local list="$WORK/$(basename "$out").txt"
   : >"$list"
-  # agent-device writes mp4, agent-browser writes webm; a run may hold either.
+  # agent-device writes mp4, a web recording is webm; a run may hold either.
   for f in "$dir"/*.mp4 "$dir"/*.webm; do
     [ -e "$f" ] || continue
     printf "file '%s'\n" "$f" >>"$list"

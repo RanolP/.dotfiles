@@ -1,6 +1,6 @@
 # Capture
 
-How to reach one state and capture it, on web with `agent-browser` and on iOS/Android with `agent-device`. Every path below that starts `~/.cache/design-review/<repo>/` lives outside the user's repo.
+How to reach one state and capture it, on web with `ego-browser` and on iOS/Android with `agent-device`. Every path below that starts `~/.cache/design-review/<repo>/` lives outside the user's repo.
 
 ## One state, one call
 
@@ -10,7 +10,7 @@ The readiness wait goes inside the batch, right before the screenshot, and names
 
 ### Staging a state
 
-Stage data by mocking responses: on web, `agent-browser network route <url> --body <json>`; on apps, a proxy or response-replacement tool. A write that other people or sessions can see -- a chat message, server-side data in a shared QA environment -- needs the user's go first, and other sessions' writes can push your staged content out of a live window.
+Stage data by mocking responses: on web, the route-mocking call in `ego-browser skill`; on apps, a proxy or response-replacement tool. A write that other people or sessions can see -- a chat message, server-side data in a shared QA environment -- needs the user's go first, and other sessions' writes can push your staged content out of a live window.
 
 ### Dev overlays
 
@@ -20,49 +20,28 @@ A dev-build overlay or badge in a shot (the Next.js dev "Issues" badge, a React 
 
 The first walk to a state records a scenario file; as-is recaptures, every to-be capture, and every later review of the same repo replay it.
 
-- Web: `~/.cache/design-review/<repo>/scenarios/<state-id>.web.json`
+- Web: `~/.cache/design-review/<repo>/scenarios/<state-id>.web.mjs`
 - App: `~/.cache/design-review/<repo>/scenarios/<state-id>.<ios|android>.ad`
 
-### Web (`agent-browser`)
+### Web (`ego-browser`)
 
-`agent-browser` has no native script recorder; the scenario is the JSON form of `batch` (an array of string arrays), kept in a file and run from it:
-
-```json
-[["set", "viewport", "375", "812"],
- ["open", "http://localhost:3000/plans"],
- ["wait", "--load", "networkidle"],
- ["wait", "--text", "Choose a plan"],
- ["screenshot", "<scratchpad>/shots/c1s1/web-asis.png"]]
-```
+Run `ego-browser skill` first and take the call forms (screenshot, viewport, route mocking, waits) from it. The scenario is the Node body of one `ego-browser nodejs` run, kept in a file and replayed from it. It opens its own task Space with `ego.createTaskSpace`, sets the Figma frame width, navigates, waits for the element that distinguishes this state, screenshots to the absolute path, and completes the Space with `ego.completeTaskSpace`:
 
 ```bash
-perl -e 'alarm 25; exec @ARGV' -- agent-browser --session dr-<repo> batch --bail < ~/.cache/design-review/<repo>/scenarios/c1s1.web.json
+perl -e 'alarm 25; exec @ARGV' -- sh -c 'ego-browser nodejs < ~/.cache/design-review/<repo>/scenarios/c1s1.web.mjs'
 ```
 
-### Screenshot time limit and the Chrome switch
+### Capture time limit
 
-Run every `agent-browser` call that takes a screenshot under a time limit, with an absolute output path. `perl -e 'alarm 25; exec @ARGV' -- <command>` works everywhere Perl does; macOS ships no `timeout`.
+Run every capture under `perl -e 'alarm 25; exec @ARGV' -- <command>` with an absolute output path; it works everywhere Perl does, and macOS ships no `timeout`.
 
-When a screenshot hangs, check first whether the displays are asleep: `system_profiler SPDisplaysDataType | grep -i asleep`. `caffeinate -u -t 2` wakes them, and `caffeinate -d -t <seconds>` keeps them awake for a long capture. Go on to the Chrome switch below only with the displays awake.
-
-Some bundled Chrome for Testing builds never answer the screenshot request on some OS versions: open, eval, click and wait all work, and only the screenshot hangs. When a screenshot hits the limit while `agent-browser --session dr-<repo> eval '1+1'` still answers, switch browsers:
-
-1. `agent-browser close --all`.
-2. Relaunch the session on an installed Chrome. The path takes effect only when the browser launches, so pass it on the session's first command: `agent-browser --session dr-<repo> --executable-path "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" open <url>` (on Linux, the `google-chrome` binary; `AGENT_BROWSER_EXECUTABLE_PATH` is the env form).
-3. Use that session for every later capture of this review, and write the path to `~/.cache/design-review/<repo>/browser.json` (`{"executablePath": "..."}`) so later runs start with it.
-
-GPU and sandbox flags (`--disable-gpu`, swiftshader, ANGLE variants, headed mode) leave this hang in place; go straight to the switch.
+When a screenshot hangs, check first whether the displays are asleep: `system_profiler SPDisplaysDataType | grep -i asleep`. `caffeinate -u -t 2` wakes them, and `caffeinate -d -t <seconds>` keeps them awake for a long capture.
 
 The viewport width is the Figma frame width. Rewrite the screenshot path (`-asis` → `-tobe`) and the origin (as-is worktree's dev server vs the working tree's) per run rather than keeping two scenario files.
 
-Measure after the screenshot in the same session. `measure-web.js` reads its selectors from `window.__DR_SELECTORS` and throws when that is unset, so prepend that assignment and pipe both through `eval --stdin`, which returns the value of the last expression:
+Measure after the screenshot in the same Space. `measure-web.js` reads its selectors from `window.__DR_SELECTORS` and throws when that is unset, so assign that first, then evaluate the text of `<skill-dir>/scripts/measure-web.js` in the page (the evaluate call is in `ego-browser skill`) and save the value of its last expression to `<scratchpad>/shots/c1s1/web-asis.measure.json`.
 
-```bash
-{ echo 'window.__DR_SELECTORS = ["[data-testid=plan-card]", "h1"];'; cat <skill-dir>/scripts/measure-web.js; } \
-  | agent-browser --session dr-<repo> eval --stdin > <scratchpad>/shots/c1s1/web-asis.measure.json
-```
-
-The result is one entry per selector, `{selector, elements: [{box: {x, y, w, h}, computed: {...}, text}]}`, with boxes in CSS px relative to the viewport. The computed set covers font, colour, background, padding, margin, gap, border, radius, size and opacity. `agent-browser get box <selector>` reads one box by hand.
+The result is one entry per selector, `{selector, elements: [{box: {x, y, w, h}, computed: {...}, text}]}`, with boxes in CSS px relative to the viewport. The computed set covers font, colour, background, padding, margin, gap, border, radius, size and opacity.
 
 ### App (`agent-device`)
 
@@ -106,26 +85,8 @@ agent-device boot --platform android --device "<name from devices>"
 
 ## Login on web
 
-Start a visible browser and let the user log in themselves:
-
-```bash
-agent-browser --headed open http://localhost:3000/login
-```
-
-Ask the user to log in in that window and wait for their confirmation; the credentials stay with them. To reuse a Chrome where they are already logged in, use `--profile <name|path>` (a Chrome profile) or `--auto-connect` (a running Chrome).
+ego lite imports the user's Chrome logins and each Space runs on that profile, so a logged-in site needs no login step. When a site still asks, tell the user and let them log in themselves in the Space (the headed-login call is in `ego-browser skill`); the credentials stay with them. Read `references/clearing-state.md` from `ego-browser skill` before clearing cookies or storage.
 
 ## DRM and other features bundled Chromium lacks
 
-Widevine playback and similar features work only in the user's own Chrome. Attach to it:
-
-```bash
-agent-browser --auto-connect open <url>
-```
-
-`--auto-connect` needs Chrome running with remote debugging. When it reports `No running Chrome instance found`, ask the user to restart Chrome with:
-
-```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --remote-debugging-port=9222
-```
-
-`--remote-debugging-port` gives any local process control of that browser, so say so and ask them to close it after the review. When the host offers a Chrome extension bridge (Claude in Chrome), that is the alternative: drive the user's Chrome tab through it and save its screenshots to the same `shots/` paths.
+Widevine playback and similar features work only in the user's own Chrome. Launch one in the background as `ui-automation/SKILL.md` describes under "Keep an automated Chrome behind the user's windows" (`open -gna "Google Chrome" --args ...`), and save its screenshots to the same `shots/` paths. When the host offers a Chrome extension bridge (Claude in Chrome), that is the alternative: drive the user's Chrome tab through it.

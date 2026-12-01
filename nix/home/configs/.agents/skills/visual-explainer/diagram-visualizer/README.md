@@ -37,7 +37,7 @@ The full threshold table, with the source of each value and where the two source
 Run the gate from `../SKILL.md`, and after each screenshot run the audit on the same open page:
 
 ```
-agent-browser eval --stdin < <this skill>/diagram-visualizer/audit.js
+ego-browser nodejs   # snippet body: evaluate <this skill>/diagram-visualizer/audit.js on the open tab
 ```
 
 The audit names the rule (R1-R9), the element, and the measured value; fix each finding at its coordinate in the grid comment. A round is clean when the audit prints `"fail": []` in every variant. The fallback `qlmanage` renderer runs no audit.

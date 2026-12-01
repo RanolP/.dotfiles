@@ -8,8 +8,8 @@ Use this when the process is still running and the symptom is a spin, a leak, a 
 |---|---|
 | Node process spinning | `node --cpu-prof --cpu-prof-dir=<dir> <script>` writes a `.cpuprofile` at exit |
 | Node memory growing | `node --heapsnapshot-signal=SIGUSR2 <script>`, then `kill -USR2 <pid>` once early and once after growth; or `require('v8').writeHeapSnapshot(path)` at two points |
-| Web page slow or janky | `agent-browser trace start` ... `agent-browser trace stop <path>`, or `agent-browser profiler start` ... `profiler stop <path>` for a CPU profile |
-| React re-rendering | `agent-browser react renders stop --json` |
+| Web page slow or janky | a CDP `Tracing` or `Profiler` session through `ego.sendCDPMessage` in an `ego-browser nodejs` snippet; `ego-browser skill` shows the call shape |
+| React re-rendering | a CDP `Runtime.evaluate` through `ego.sendCDPMessage` that reads the React DevTools hook; `ego-browser skill` shows the call shape |
 | App on a device or simulator | `agent-device help commands` lists its `perf`, `trace` and `logs` commands; read it before the first call |
 | macOS process hung or spinning | `sample <pid> 5 -file <path>` (no sudo); `spindump` needs sudo, so it goes to the user as a `! sudo spindump <pid> ...` line |
 
@@ -21,7 +21,7 @@ Name the one thing the artifact shows: the function holding self-time on the hot
 
 ## 3. Prove the mechanism in place
 
-Confirm the hypothesis on the running process before editing source: `agent-browser eval <js>` to read the suspect state or monkey-patch the suspect function and watch the symptom stop, a Metro fast refresh with one targeted change, or a Node inspector session (`node --inspect`) evaluating in the live context. One injected change per probe, matching Phase 4.
+Confirm the hypothesis on the running process before editing source: a JS snippet in `ego-browser nodejs` to read the suspect state or monkey-patch the suspect function and watch the symptom stop, a Metro fast refresh with one targeted change, or a Node inspector session (`node --inspect`) evaluating in the live context. One injected change per probe, matching Phase 4.
 
 ## 4. Map it to source
 

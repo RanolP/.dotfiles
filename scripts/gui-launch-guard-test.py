@@ -5,7 +5,7 @@ The guard denies launching a desktop GUI app from Bash (`open -a`, `open -b`,
 `open <path>.app`, an `.app/Contents/MacOS/` binary, `electron <path>`,
 `electron-forge start`) and hands the launch back as a `! <command>` line. It
 passes the sanctioned background launch (`open -g`), every URL and non-.app
-file, `agent-browser`/`agent-device`, a dev-server script, and anything it
+file, `ego-browser`/`agent-device`, a dev-server script, and anything it
 cannot parse.
 
 Usage: gui-launch-guard-test.py   (exit 0 when every case passes)
@@ -101,7 +101,7 @@ CASES = [
     ("<<- heredoc", "cat <<-EOF\n\topen -a MyApp\n\tEOF", "passthrough"),
     ("headless chrome binary", '"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" '
      '--headless=new --dump-dom https://example.com', "passthrough"),
-    ("agent-browser", "agent-browser open http://localhost:3000", "passthrough"),
+    ("ego-browser", "ego-browser skill", "passthrough"),
     ("agent-device", "agent-device open com.example.app --platform ios", "passthrough"),
     ("npm run dev", "npm run dev", "passthrough"),
     ("pnpm run dev", "pnpm run dev", "passthrough"),

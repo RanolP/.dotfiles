@@ -1,6 +1,6 @@
 ---
 name: jira-qa-batch
-description: Run a batch of Jira QA cards by driving one scenario twice -- once against the as-is build and once against the to-be build -- on an Android phone with agent-device or on a web page with agent-browser, and hand back a side-by-side review video.
+description: Run a batch of Jira QA cards by driving one scenario twice -- once against the as-is build and once against the to-be build -- on an Android phone with agent-device or on a web page with ego-browser, and hand back a side-by-side review video.
 when_to_use: When a Jira card (or a JQL search full of them) needs manual QA and the verdict depends on seeing the old behaviour and the new behaviour next to each other -- a visual regression, a layout change, a copy change, a timing-sensitive screen. Covers an Android app and any web target.
 ---
 
@@ -11,15 +11,15 @@ The scenario is the unit of reuse. It is written once, committed in the app repo
 ## The six steps
 
 1. **Pick the cards.** `jira search '<JQL>'`, then `jira show -i KEY --json` for each. Read and write every card body as raw ADF, which keeps the images attached to it intact. Download each attachment and read it as evidence: screenshots at full resolution, and a video at the frames around the state change that separates the correct behaviour from the broken one. Record an attachment you cannot open as `unreadable: <file>` in the card's notes, and leave its content undescribed. Read the comments, assignee and linked PRs too: a linked PR or commit is the to-be build to QA, and a person who has claimed the fix without one yet leaves nothing to QA, so report that card as waiting on them and move on.
-2. **Write the scenario.** One file per card under `qa/scenarios/<JIRA-KEY>/` in the app repo -- an `.ad` script for Android, a `batch` command list for web. Author it by recording your first exploratory pass rather than by hand; see the `record-replay` skill.
-3. **Bring the two variants up.** Android: the two builds below. Web: two sessions pointed at the two URLs.
+2. **Write the scenario.** One file per card under `qa/scenarios/<JIRA-KEY>/` in the app repo -- an `.ad` script for Android, an `ego-browser nodejs` snippet file for web. Author it by recording your first exploratory pass rather than by hand; see the `record-replay` skill.
+3. **Bring the two variants up.** Android: the two builds below. Web: two Spaces pointed at the two URLs.
 4. **Capture both sides.** One recording per side, into its own directory.
 5. **Compose the review.** `compose-review.sh` stacks the two recordings and writes `review.html`.
 6. **Report on the card.** Post the verdict as an ADF comment with `jira`.
 
-## Web target: agent-browser
+## Web target: ego-browser
 
-Two browser sessions run at the same time, so this is where a genuinely simultaneous capture is possible. `--session <name>` is what separates them; every command takes it.
+Two browser Spaces run at the same time, so this is where a genuinely simultaneous capture is possible. Run `ego-browser skill` first; it prints the version-matched guide, including the recording call. Each side gets its own Space (`ego.createTaskSpace`), which carries the user's imported logins.
 
 ```bash
 BASE=https://app.example.com          # as-is
@@ -27,17 +27,16 @@ BRANCH=https://pr-128.preview.example.com   # to-be
 OUT=~/.cache/jira-qa-batch/<JIRA-KEY>
 mkdir -p "$OUT/asis-rec" "$OUT/tobe-rec"
 
-agent-browser --session asis open "$BASE/some/page"
-agent-browser --session asis record start "$OUT/asis-rec/asis.webm"
-agent-browser --session asis batch --bail "scroll down 600" "click @e3" "screenshot $OUT/01-asis.png"
-agent-browser --session asis record stop
+ego-browser nodejs <<'EOF'
+// Space "asis": open $BASE/some/page, start the recording into $OUT/asis-rec/,
+// scroll, click, screenshot to $OUT/01-asis.png, stop the recording.
+// Call shapes for recording come from `ego-browser skill`.
+EOF
 ```
 
-- **`record start` writes WebM**, not mp4, and takes the file path: `record start <path.webm> [url]`. `compose-review.sh` accepts either container.
-- **`record start` opens a fresh browser context** that keeps cookies and localStorage, so a login done before the recording survives into it.
-- **`batch [--bail] "cmd" ...`** runs the scenario as one call instead of one round-trip per step, and `--bail` stops at the first failure. A committed scenario file is a list of these command strings, fed on stdin.
-- **`diff url <u1> <u2>`** answers "did anything change at all" before you spend a recording on it, and `diff screenshot --baseline` compares one page against a stored baseline image.
-- **The version-matched reference is `agent-browser skills get core --full`.** Read it rather than guessing flags from this file.
+- **Recording lives in `ego-browser skill`.** Write the recording into the side's own directory; `compose-review.sh` accepts mp4 and webm.
+- **One snippet per scenario** replaces one round-trip per step, and a committed scenario is that snippet file, fed on stdin.
+- **A page-level comparison** (did anything change at all) is a screenshot of both URLs read side by side before you spend a recording on it.
 
 ## Android target: agent-device
 

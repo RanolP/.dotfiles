@@ -13,7 +13,7 @@ A comparison is two captures of the same thing under the same conditions, built 
 
 ## Requirements
 
-Node.js ≥ 20 (built-ins only). For synchronized-video: `ffmpeg` and `ffprobe` from PATH (`which ffmpeg ffprobe`), plus whatever records the clips (`record-replay` skill, `agent-device`, `agent-browser`). A host that can publish an Artifact; otherwise open the built `index.html` locally.
+Node.js ≥ 20 (built-ins only). For synchronized-video: `ffmpeg` and `ffprobe` from PATH (`which ffmpeg ffprobe`), plus whatever records the clips (`record-replay` skill, `agent-device`, `ego-browser`). A host that can publish an Artifact; otherwise open the built `index.html` locally.
 
 ## The flow
 

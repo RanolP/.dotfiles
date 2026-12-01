@@ -72,7 +72,7 @@ A condition describes the network it ran under in `delays`, one entry per delaye
 
 ## Recording
 
-Record the trigger the same way on every build. Replay one scenario file per interaction with the `record-replay` skill: `agent-device` records apps on iOS and Android (screen recording plus the replayed taps), `agent-browser` records web. Frame-timing verdicts come from a real device; a simulator or emulator take is labelled as such in its `label`.
+Record the trigger the same way on every build. Replay one scenario file per interaction with the `record-replay` skill: `agent-device` records apps on iOS and Android (screen recording plus the replayed taps), `ego-browser` records web (`ego-browser skill` lists its recording call). Frame-timing verdicts come from a real device; a simulator or emulator take is labelled as such in its `label`.
 
 ## Build and preview
 

@@ -42,6 +42,7 @@ in
       "libmagic" # libmagic dylib for python-magic (reuse tool, via mise pipx)
     ];
     casks = [
+      "cuadriver" # Cua Driver: background computer-use driver (MCP server in claude/mcp.json)
       "openusage"
       "raycast"
       "karabiner-elements"

@@ -19,6 +19,11 @@
     "sosumi": {
       "type": "http",
       "url": "https://sosumi.ai/mcp"
+    },
+    "cua-driver": {
+      "type": "stdio",
+      "command": "/Applications/CuaDriver.app/Contents/MacOS/cua-driver",
+      "args": ["mcp"]
     }
   }
 }

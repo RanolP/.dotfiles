@@ -48,24 +48,19 @@ agent-device close --save-script          # writes <stem>.healed.ad
 
 `--plan-digest` is mandatory with `--from` and fails fast on a mismatch, so a resume can never run against an edited script. `--update`/`-u` is retired and rewrites nothing.
 
-## agent-browser -- no native replay; the scenario is a JSON file
+## ego-browser -- the scenario is a JavaScript file
 
-`agent-browser record` captures a `.webm` video, not a runnable script. The runnable form is `batch`, whose steps are JSON arrays it accepts as arguments or on stdin:
-
-```bash
-agent-browser batch --bail < scenarios/checkout.json
-```
-
-Keep the scenario in that file and edit the file, not the command line. `--bail` stops at the first failure; the default runs every step.
-
-Reuse login state across runs instead of re-authenticating in the scenario:
+`ego-browser` runs a JavaScript snippet piped on stdin to `ego-browser nodejs`, and the snippet composes the whole flow in one pass, so the runnable scenario is that snippet saved as a file. Read `ego-browser skill` for the in-page tools it may call.
 
 ```bash
-export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --prefix task)"
-agent-browser --session "$AGENT_BROWSER_SESSION" --restore open <url>
+ego-browser nodejs < scenarios/checkout.js
 ```
 
-Starter scripts for auth, capture, and form flows ship with the CLI: `agent-browser skills path core`, then `templates/*.sh`.
+Keep the scenario in that file and edit the file, not a heredoc. Upstream documents the heredoc form (`ego-browser nodejs <<'EOF'`); the file redirect feeds the same stdin and is unverified until its first run. Login state needs no step in the scenario: ego lite imports the user's Chrome data at onboarding and runs each agent in its own Space of that profile.
+
+## cua-driver -- desktop apps
+
+The Cua Driver MCP records with `start_recording` / `stop_recording` and runs a multi-step script in one call with `run_script`; `replay_trajectory` is deprecated, so the replayable form is the `run_script` source saved as a file.
 
 ## Selectors that survive a rebuild
 

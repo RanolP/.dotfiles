@@ -19,7 +19,7 @@ Passed:
 - `open -g ...` / `--background`: the screen rule's sanctioned background
   launch (`open -gna "Google Chrome" --args ...`) for a runtime check
 - `open <url>` and `open <file>` for any path that is not an `.app`
-- `agent-browser` / `agent-device`, `npm|pnpm run dev`, and everything else
+- `ego-browser` / `agent-device`, `npm|pnpm run dev`, and everything else
 
 Parsing reuses declarative-package-guard.py's single-pass, O(n), quote-aware
 tokenizer. Fail open, always: this hook runs in front of every Bash call in
@@ -341,8 +341,8 @@ def main():
                 "shell it can abort without WindowServer access and pop a crash dialog "
                 "that reads as an app bug. Hand the launch to the user as a line they "
                 "run in their own prompt:\n\n! %s\n\nVerify the app from here with its "
-                "type-check and build. A browser for a runtime check runs headless "
-                "through `agent-browser`, or behind the user's windows with "
+                "type-check and build. A browser for a runtime check runs in an "
+                "`ego-browser` Space, or behind the user's windows with "
                 "`open -gna \"Google Chrome\" --args ...`." % (line, line)),
         }}))
         return

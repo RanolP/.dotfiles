@@ -1,6 +1,6 @@
 import { test, expect } from 'claude-code/testing'
 import { attributeFlights, beginFlight, stopWorkerProcesses, acquireResource, applyResourceAction, consumeResourceNotice, detectOwned, endResources, guardBash, handleResourceTool, profileName, recordDetected, registerResource, releaseResource, resourceKey, resourceLedgerLines, scanShellProcesses, touchResources, turnStartResources, unregisterResource } from './resources'
-import { deliveredPath, loadLine, loadNotices, ownerNotices, pressureNotes, shellJobs } from './load'
+import { guardPressure, isCleanupOrInspectCommand, loadLine, loadNotices, pressureNotes, shellJobs } from './load'
 import { register } from './register'
 import { evalNeedle, matchFlights, parseForkLines } from './attribution'
 import type { MutexOwner, OwnedResource, ProcessResult, ResourceIo, ResourceSession } from './resources'
@@ -470,29 +470,41 @@ test('regression: resource changes become one prompt notice on the next turn onl
   })).toEqual(['- metro :8081', '- mutex ipad held'])
 })
 
-const stoppedJob = { id: '7@t', pid: 7, command: 'ipsw dyld xref', rss_mb: 900, pressure: 2, pressure_name: 'warn', stopped_at: 't', resume_policy: 'P', resumed_at: null, session_id: 'A' }
+test('regression: critical memory pressure denies new commands and names owned heavy processes', () => {
+  const base = { profile: 'default', cwd: '/work/repo', startedAt: 't' }
+  const owned: OwnedResource[] = [
+    { ...base, kind: 'process', id: 'pid:1@t', pid: 1, rss: 1024, label: 'small' },
+    { ...base, kind: 'process', id: 'pid:2@t', pid: 2, rss: 512000, label: 'python train.py', agentId: 'abea15e8dca011a5d' },
+  ]
+  expect(guardPressure('cargo build', owned, 1)).toBeUndefined()
+  expect(guardPressure('cargo build', owned, 2)).toBeUndefined()
+  const denied = guardPressure('cargo build', owned, 4)
+  expect(denied).toContain('memory pressure is critical (level 4)')
+  expect(denied).toContain('pid 2 500 MB python train.py (started by worker abea15e8dca011a5d)')
+})
 
-test('regression: another session must not see a watchdog stop', () => {
-  expect(ownerNotices([stoppedJob], 'B', new Set())).toEqual({ notes: [], keys: [] })
-})
-test('regression: a watchdog stop is delivered once with its original explanation', () => {
-  const first = ownerNotices([stoppedJob], 'A', new Set())
-  expect(first.keys).toEqual(['7@t:stop'])
-  expect(first.notes[0]).toContain('pid 7 (900 MB, ipsw dyld xref)')
-  expect(first.notes[0]).toContain('warn (level 2). Resume: P.')
-  expect(ownerNotices([stoppedJob], 'A', new Set(first.keys))).toEqual({ notes: [], keys: [] })
-})
-test('regression: a watchdog resume is delivered after its stop', () => {
-  const resumed = ownerNotices([{ ...stoppedJob, resumed_at: 'u', resumed_by: 'watchdog' }], 'A', new Set(['7@t:stop']))
-  expect(resumed.keys).toEqual(['7@t:resume'])
-  expect(resumed.notes[0]).toContain('resumed (SIGCONT) pid 7 (ipsw dyld xref) at u.')
-})
-test('regression: an unowned watchdog stop goes to nobody', () => {
-  expect(ownerNotices([{ ...stoppedJob, session_id: null }], '', new Set())).toEqual({ notes: [], keys: [] })
-})
-test('regression: bad session ids cannot escape the watchdog delivery directory', () => {
-  expect(deliveredPath('/home/test', '../x')).toBeUndefined()
-  expect(deliveredPath('/home/test', 'A')).toBe('/home/test/.cache/claude-resource-watchdog/delivered/A.json')
+test('regression: cleanup and inspection commands remain allowed at critical memory pressure', () => {
+  for (const cmd of [
+    'kill -9 1234',
+    'pkill -f gradlew',
+    './gradlew --stop',
+    'ps -axo pid,rss,command | sort -k2 -rn | head -n 10',
+    'docker compose down',
+    'xcrun simctl shutdown all',
+    'adb emu kill',
+  ]) {
+    expect(isCleanupOrInspectCommand(cmd)).toBe(true)
+    expect(guardPressure(cmd, [], 4)).toBeUndefined()
+  }
+  for (const cmd of [
+    'cargo build',
+    'kill -9 1234 && cargo build',
+    'python train.py',
+    './gradlew assembleDebug',
+  ]) {
+    expect(isCleanupOrInspectCommand(cmd)).toBe(false)
+    expect(guardPressure(cmd, [], 4)).toContain('memory pressure is critical')
+  }
 })
 const processTree = `101 1 100 S claude --test
 110 101 100 S /bin/zsh -c job
@@ -556,23 +568,6 @@ test('regression: prompt load uses the 0.8 per-core threshold; renice sets 15 ab
   expect(shared.calls).toContainEqual(['renice', '15', '-p', '101'])
 })
 
-test('regression: a watchdog delivery file survives subsequent Bash calls without repeating notices', async () => {
-  const shared = world()
-  const io = ioFor(shared, 'A')
-  shared.files.set('/home/test/.cache/claude-resource-watchdog/stopped.json', JSON.stringify([stoppedJob]))
-  const originalRun = io.run
-  io.run = async (argv, options) => {
-    if (argv[0] === 'mv' && argv[1]?.endsWith('.json.tmp')) {
-      shared.files.set(must(argv[2]), must(shared.files.get(must(argv[1]))))
-      shared.files.delete(must(argv[1]))
-      return result()
-    }
-    return originalRun(argv, options)
-  }
-  expect((await loadNotices(io, undefined, [])).join(' ')).toContain('stopped (SIGSTOP) pid 7')
-  expect(await loadNotices(io, undefined, [])).toEqual([])
-  expect(shared.files.get('/home/test/.cache/claude-resource-watchdog/delivered/A.json')).toBe('["7@t:stop"]')
-})
 test('regression: a server already covered by an owned port is not duplicated as a process', async () => {
   const shared = world()
   writeSession(shared, 'covered-server', { profile: 'default', owned: [{ kind: 'metro', id: '8081', label: ':8081', profile: 'default', cwd: '/work/repo', startedAt: 't' }], mutexes: [], changes: [] })
@@ -596,12 +591,9 @@ test('regression: an owned shell job stays tracked after reparenting but a reuse
   expect(readSession(shared, 'orphan-job')?.owned).toEqual([])
 })
 
-test('regression: pressure candidates and watchdog stops name the worker that started the process', () => {
+test('regression: pressure candidates name the worker that started the process', () => {
   const base = { profile: 'default', cwd: '/w', startedAt: 't' }
   expect(pressureNotes(4, 1, 8, [{ ...base, kind: 'process', id: 'pid:1@t', pid: 1, rss: 1024, label: 'mps', agentId: 'abea15e8dca011a5d' }])[1]).toContain('pid 1 1 MB mps (started by worker abea15e8dca011a5d)')
-  expect(ownerNotices([{ ...stoppedJob, agent_id: 'abea15e8dca011a5d' }], 'A', new Set()).notes[0]).toContain('by worker abea15e8dca011a5d,')
-  expect(ownerNotices([stoppedJob], 'A', new Set()).notes[0]).toContain('by main,')
-  expect(ownerNotices([stoppedJob], 'A', new Set(), pid => pid === 7 ? 'abea15e8dca011a5d' : undefined).notes[0]).toContain('by worker abea15e8dca011a5d,')
 })
 
 const WORKER = 'abea15e8dca011a5d'

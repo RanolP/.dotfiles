@@ -241,8 +241,6 @@ path = [
     "nix/home/configs/claude/hooks/slack-subagent-guard.py",
     "nix/home/configs/claude/hooks/baseline-lock-guard.py",
     "scripts/skills-check.py",
-    "nix/home/configs/claude/resource-watchdog.py",
-    "nix/home/configs/claude/test_resource_watchdog.py",
     "nix/home/configs/claude/harness-stats.py",
     "nix/home/configs/claude/test_harness_stats.py",
     "nix/home/configs/claude/mods/wayseeker/.claude-plugin/plugin.json",

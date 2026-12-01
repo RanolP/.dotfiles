@@ -1,6 +1,6 @@
 import type { EngineInterface, Register } from 'claude-code'
 import type { ResourceInput } from '../types'
-import { AGENT_ID_RE, infrastructure, loadLine, loadNotices, processRows, shellJobs } from './load'
+import { AGENT_ID_RE, guardPressure, infrastructure, loadLine, loadNotices, memoryPressure, processRows, shellJobs } from './load'
 import { matchFlights, parseClaudePgid, parseForkLines, parsePgidRows } from './attribution'
 import type { Flight } from './attribution'
 
@@ -1237,9 +1237,18 @@ export const registerResources: Register = (on) => {
       return undefined
     })
     if (denied) return { deny: denied }
+    const level = await memoryPressure(io).catch(() => 1)
+    const pressureDenied = await (async () => {
+      const state = await readSession(io, await io.sessionId())
+      return guardPressure(e.command, state.owned, level)
+    })().catch(err => {
+      $.ui.log(`resources: pressure guard failed; allowing Bash command (${String(err).slice(0, 160)})`, { to: 'debug' })
+      return undefined
+    })
+    if (pressureDenied) return { deny: pressureDenied }
     const notes = await (async () => {
       const session = await io.sessionId()
-      return serialized(`load-notices/${session}`, async () => { const state = await readSession(io, session); return loadNotices(io, (await identityFor(io, session)).pid, state.owned, state.agentPgids) } )
+      return serialized(`load-notices/${session}`, async () => { const state = await readSession(io, session); return loadNotices(io, (await identityFor(io, session)).pid, state.owned, level) } )
     })().catch(err => {
       io.log(`resources: load notices failed: ${String(err)}`)
       return []

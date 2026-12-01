@@ -21,6 +21,9 @@ let
     GOMEMLIMIT = "4GiB";
     CARGO_BUILD_JOBS = "4";
     CARGO_PROFILE_DEV_DEBUG = "line-tables-only";
+    MAKEFLAGS = "-j4";
+    PYTORCH_MPS_HIGH_WATERMARK_RATIO = "0.6";
+    PYTORCH_MPS_LOW_WATERMARK_RATIO = "0.4";
   };
 
   # Absolute path: sudo resets PATH, so bare `darwin-rebuild` isn't found.
@@ -68,10 +71,11 @@ in
 
   # Global Gradle defaults for this 24 GB Mac: cap parallel workers to P-core
   # count, stop idle daemons after 5 min so finished builds return RAM, and
-  # bound the separate Kotlin compiler daemon heap.
+  # bound both the Gradle daemon and Kotlin compiler daemon heaps.
   home.file.".gradle/gradle.properties".text = ''
     org.gradle.workers.max=4
     org.gradle.daemon.idletimeout=300000
+    org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m
     kotlin.daemon.jvm.options=-Xmx2g
   '';
 
@@ -270,25 +274,6 @@ in
       };
       StandardOutPath = "${config.home.homeDirectory}/.local/state/harness-stats/launchd.out.log";
       StandardErrorPath = "${config.home.homeDirectory}/.local/state/harness-stats/launchd.err.log";
-    };
-  };
-
-  # Freezes (SIGSTOP) the largest agent-spawned process when memory pressure
-  # leaves normal, one at a time, and never kills; it records the owning Claude
-  # Code session and resumes (SIGCONT) once pressure stays normal for 60 s.
-  # the resources mod tells only the owning session. Incident: 2026-11-23, parallel `ipsw dyld xref` panicked the Mac.
-  launchd.agents.claude-resource-watchdog = {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "${pkgs.python3}/bin/python3"
-        "${../configs/claude/resource-watchdog.py}"
-      ];
-      RunAtLoad = true;
-      KeepAlive = true;
-      EnvironmentVariables.HOME = config.home.homeDirectory;
-      StandardOutPath = "${config.home.homeDirectory}/.local/state/claude-resource-watchdog/launchd.out.log";
-      StandardErrorPath = "${config.home.homeDirectory}/.local/state/claude-resource-watchdog/launchd.err.log";
     };
   };
 

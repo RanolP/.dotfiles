@@ -12,7 +12,7 @@ The user stated it on 2026-11-27:
 - The main Opus session is the lead practitioner. It owns domain design (DDD), splits the work, checks implementation ideas and orchestrates. It owns every worker's outcome.
 - Workers are cheap junior hires. Main delegates to them so its own thread stays free for the user. A junior gets a detailed brief and close supervision, and reports to main whenever an instruction is ambiguous or something fails (triggers in P7).
 
-Autonomy is deliberate: "가드레일이 너무 빡빡하면 될 작업도 안되니까" (guardrails that are too tight block work that would otherwise succeed). A fix for an agent's bad judgment changes the orchestrator's briefs and decisions; agents keep their current permissions. A last-resort safety net that fires only when the machine is about to die stays: `resource-watchdog.py` (`nix/home/configs/claude/resource-watchdog.py`), which freezes the biggest agent job under memory pressure.
+Autonomy is deliberate: "가드레일이 너무 빡빡하면 될 작업도 안되니까" (guardrails that are too tight block work that would otherwise succeed). A fix for an agent's bad judgment changes the orchestrator's briefs and decisions; agents keep their current permissions. Instead of freezing processes with `SIGSTOP` (`resource-watchdog.py`, removed 2026-12-01 because `SIGSTOP` does not free memory and stalled healthy dev commands under normal level-2 pressure), memory safety is enforced at the source (build parallelism & heap/MPS watermark caps in `nix/home/darwin/default.nix`) plus a critical-pressure (level 4) admission gate in the `resources` mod that blocks new Bash commands while still allowing inspection and cleanup (`kill`, `ps`, `./gradlew --stop`, etc.).
 
 ## Where the current rules drift from it
 

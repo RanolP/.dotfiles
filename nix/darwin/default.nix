@@ -18,6 +18,10 @@ in
   # Touch ID for sudo
   security.pam.services.sudo_local.touchIdAuth = true;
 
+  # The Touch ID button turns the display off without sleeping, so T3 Code
+  # keeps taking remote requests while the screen is dark.
+  power.sleep.allowSleepByPowerButton = false;
+
   # Homebrew — GUI apps only (CLI tools go through nix)
   homebrew = {
     enable = true;

@@ -31,7 +31,7 @@ A worktree may live inside `~/syncthing` (the user's decision, 2026-11-27); what
 > - `<scratchpad>/<name>` -- `refactor` (`<scratchpad>/refactor-base`) and `arena` (`<scratchpad>/arena-<slug>/candidate-<n>`).
 > - `../<repo>-asis` -- `design-review`'s as-is checkout.
 
-Until the Draft above is decided, the standing rule is this: start every branch job in `git worktree add <repo>/.claude/worktrees/<name> -b claude/<name> origin/<default>`, install dependencies there, and put that path in the worker brief; the main checkout stays on its default branch, where the user's untracked files would otherwise fail the commit hooks. The session scratchpad is under `/private/tmp`, which macOS empties on reboot, taking an uncommitted worktree with it -- so checkpoint-commit a worker's tree changes as soon as they land.
+Until the Draft above is decided, the standing rule is this: start every branch job in `git coworktree add <repo>/.claude/worktrees/<name> -b claude/<name> origin/<default>` (falling back to `git worktree add` if `git-coworktree` is not on `PATH`), install dependencies there, and put that path in the worker brief; the main checkout stays on its default branch, where the user's untracked files would otherwise fail the commit hooks. The session scratchpad is under `/private/tmp`, which macOS empties on reboot, taking an uncommitted worktree with it -- so checkpoint-commit a worker's tree changes as soon as they land.
 
 ## 3. Build outputs and caches
 
@@ -51,6 +51,7 @@ WHY: a name no rule matches turns every build file into a sync target, and synct
 
 ## 5. Sharing dependencies across worktrees
 
+- Prefer `git coworktree add` over `git worktree add` when creating worktrees: it takes the same options and clones unmodified tracked files via CoW on APFS/btrfs/XFS (falling back to plain `git worktree add` elsewhere). If the source worktree has a `.worktreeinclude`, it also CoW-clones listed ignored entries (such as `.env` or `node_modules/`) before `post-checkout` — don't copy them by hand. For a worktree created another way, `git coworktree include <path>` applies `.worktreeinclude` retroactively. Note that `du` counts APFS clones as full size; measure actual disk usage with `df`.
 - Base every worktree on the current `claude/local-dev` tip, so a worker's commits apply to main without a rebase.
 - Share heavy inputs (corpora, build output, installed dependencies) from main's checkout through a setup script when the project has one, rather than each worker re-fetching and rebuilding.
 - Send every unit with no unmet dependency in one message; spawn dependents in waves as their inputs land.

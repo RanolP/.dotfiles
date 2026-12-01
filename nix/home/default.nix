@@ -304,12 +304,19 @@ let
 
   # Link every skill into both tools' trees: Claude reads ~/.claude/skills,
   # Codex reads ~/.agents/skills (same SKILL.md format, follows symlinks).
+  # ego lite writes its own ego-browser skill as a real directory into both
+  # trees when it installs ~/.local/bin/ego-browser, which blocks activation
+  # ("would be clobbered"), so the pinned release copy overwrites it.
+  appWrittenSkills = [ "ego-browser" ];
   skillFiles = lib.foldlAttrs (
     acc: name: src:
+    let
+      force = lib.elem name appWrittenSkills;
+    in
     acc
     // {
-      ".claude/skills/${name}".source = src;
-      ".agents/skills/${name}".source = src;
+      ".claude/skills/${name}" = { source = src; inherit force; };
+      ".agents/skills/${name}" = { source = src; inherit force; };
     }
   ) { } skills;
 in

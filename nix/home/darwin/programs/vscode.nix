@@ -36,6 +36,7 @@
           hashicorp.terraform
           ms-azuretools.vscode-docker
           redhat.vscode-yaml
+          tamasfe.even-better-toml
         ])
         ++ [
           (pkgs.vscode-utils.buildVscodeMarketplaceExtension {

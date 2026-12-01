@@ -35,7 +35,6 @@ Tool version manager. Replaces nvm, pyenv, rbenv, etc.
 | npm:@earendil-works/pi-coding-agent | 0.80.10 | Shared |
 | npm:@getgrit/cli | 0.1.0-alpha.1743007075 | Shared |
 | codex | 0.155.1 | Shared |
-| npm:agent-browser | 0.34.0 | Shared |
 | npm:agent-device | 0.20.9 | Shared |
 | npm:ntn | 0.21.8 | Shared |
 | npm:slopless | 0.2.23 | Shared |

@@ -51,6 +51,17 @@ let
     unpackPhase = ''unzip -q "$src"'';
     installPhase = ''install -Dm444 espanso/Espanso.dmg "$out/Espanso.dmg"'';
   };
+
+  # ego lite (Chromium-based agent browser) ships a plain notarized .dmg from a
+  # *moving* URL: the file behind it changes with each release. When the build
+  # fails with a hash mismatch, take the "got:" hash and put it below. The app
+  # self-updates, so activation copies it only when this store path changes
+  # (stamp file), never on every rebuild.
+  egoLiteApp = "${config.home.homeDirectory}/Applications/ego lite.app";
+  egoLiteDmg = pkgs.fetchurl {
+    url = "https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg";
+    hash = "sha256-ljFJBVVclmwb8j2iYEmYtA4fCjnqvxL93oEJ3B/Dwr8=";
+  };
 in
 {
   imports = [
@@ -209,6 +220,22 @@ in
       $DRY_RUN_CMD /usr/bin/hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
       $DRY_RUN_CMD rm -rf "${espansoApp}"
       $DRY_RUN_CMD /usr/bin/ditto "$mnt/Espanso.app" "${espansoApp}"
+      $DRY_RUN_CMD /usr/bin/hdiutil detach "$mnt"
+      $DRY_RUN_CMD sh -c "printf '%s' '$dmg' > '$stamp'"
+    fi
+  '';
+
+  # Copies ego lite only when the fetched dmg changed, so a self-updated app
+  # survives rebuilds. Same mount + ditto as espanso (keeps the signature).
+  home.activation.egoLite = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dmg="${egoLiteDmg}"
+    stamp="${config.home.homeDirectory}/Applications/.ego-lite-dmg-source"
+    if [ ! -d "${egoLiteApp}" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$dmg" ]; then
+      $DRY_RUN_CMD mkdir -p "${config.home.homeDirectory}/Applications"
+      mnt="$($DRY_RUN_CMD mktemp -d)"
+      $DRY_RUN_CMD /usr/bin/hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
+      $DRY_RUN_CMD rm -rf "${egoLiteApp}"
+      $DRY_RUN_CMD /usr/bin/ditto "$mnt/ego lite.app" "${egoLiteApp}"
       $DRY_RUN_CMD /usr/bin/hdiutil detach "$mnt"
       $DRY_RUN_CMD sh -c "printf '%s' '$dmg' > '$stamp'"
     fi

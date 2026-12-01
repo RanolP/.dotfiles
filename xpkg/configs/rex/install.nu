@@ -43,7 +43,7 @@ mkdir $palettes
 let wanted = {
     font_family: 'IosevkaTerm Nerd Font'
     font_size: '12'
-    default_shell: 'nu'
+    default_shell: 'nu'  # the [shells.nu] id below
     theme: 'dark'
     dark_theme_color_palette: 'nord'
 }
@@ -63,7 +63,16 @@ for row in ($lines | enumerate) {
     }
 }
 let missing = ($wanted | columns | where {|k| $k not-in $seen } | each {|k| $'($k) = ($wanted | get $k)' })
-let new = ($missing | append $out | str join "\n") + "\n"
+mut new = ($missing | append $out | str join "\n") + "\n"
+
+# default_shell takes a [shells.<id>] id or a command. A bare `nu` left the
+# panes on powershell, so register nu.exe by absolute path as its own shell,
+# which also lists it under Open New Tab.
+if not ($lines | any {|l| $l =~ '^\s*\[shells\.nu\]' }) {
+    let exe = ($nu.current-exe | str replace --all '/' '\')
+    let cmd = if ($exe =~ ' ') { $'"($exe)"' } else { $exe }
+    $new = $new + $"\n[shells.nu]\nname    = Nushell\ncommand = ($cmd)\n"
+}
 
 if ($new | str trim) == ($before | str trim) {
     print $'(ansi black)Unchanged(ansi reset) ($ini)'

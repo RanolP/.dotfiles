@@ -11,6 +11,18 @@ let
     rev = "b871faf98997bd0f49ef6170297ea0f34ea765d3";
     hash = "sha256-Ui8y3oo/rMEW8eWGzG+ecJSdmfDk9ipQ6qwGFkVY5qo=";
   };
+  # Cap parallel native build workers and compiler memory on this 24 GB /
+  # 10-core (4P + 6E) Mac so Go/Rust/Android/Xcode builds do not trigger a swap
+  # storm while browsers, Electron apps, and AI sessions stay open. Mirrored
+  # into zsh (sessionVariables -> .zshenv), nushell, and /bin/sh (.profile),
+  # matching programs/telemetry.nix.
+  buildThrottleVars = {
+    GOFLAGS = "-p=4";
+    GOMEMLIMIT = "4GiB";
+    CARGO_BUILD_JOBS = "4";
+    CARGO_PROFILE_DEV_DEBUG = "line-tables-only";
+  };
+
   # Absolute path: sudo resets PATH, so bare `darwin-rebuild` isn't found.
   rebuildCmd = "sudo /run/current-system/sw/bin/darwin-rebuild switch --flake /Users/ranolp/.dotfiles/nix#ranolp-work-MBP-26";
 
@@ -45,6 +57,23 @@ in
   ];
 
   home.homeDirectory = "/Users/ranolp";
+
+  home.sessionVariables = buildThrottleVars;
+  programs.nushell.environmentVariables = buildThrottleVars;
+  home.file.".profile".text = lib.mkBefore (
+    lib.concatLines (
+      lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}") buildThrottleVars
+    )
+  );
+
+  # Global Gradle defaults for this 24 GB Mac: cap parallel workers to P-core
+  # count, stop idle daemons after 5 min so finished builds return RAM, and
+  # bound the separate Kotlin compiler daemon heap.
+  home.file.".gradle/gradle.properties".text = ''
+    org.gradle.workers.max=4
+    org.gradle.daemon.idletimeout=300000
+    kotlin.daemon.jvm.options=-Xmx2g
+  '';
 
   home.packages = with pkgs; [
     pinentry_mac

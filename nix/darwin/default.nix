@@ -101,6 +101,9 @@ in
     # login shell.
     CustomUserPreferences."com.superlogical.rex"."Workspace.terminalStartupCommand" =
       "${pkgs.lib.getExe pkgs.nushell} --login";
+    # Cap Xcode / xcodebuild parallel compile tasks to the 4 P-cores on this
+    # 24 GB Mac to avoid swap storms during iOS/macOS builds.
+    CustomUserPreferences."com.apple.dt.Xcode".IDEBuildOperationMaxNumberOfConcurrentCompileTasks = 4;
   };
 
   # Extra tweaks not covered by nix-darwin options (runs as root, sudo -u for user prefs)

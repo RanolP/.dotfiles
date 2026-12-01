@@ -32,8 +32,20 @@
           github.copilot-chat
           github.vscode-pull-request-github
           thenuprojectcontributors.vscode-nushell-lang
+          golang.go
+          hashicorp.terraform
+          ms-azuretools.vscode-docker
+          redhat.vscode-yaml
         ])
         ++ [
+          (pkgs.vscode-utils.buildVscodeMarketplaceExtension {
+            mktplcRef = {
+              publisher = "informal";
+              name = "quint-vscode";
+              version = "0.21.0";
+              sha256 = "sha256-IioOgohw1v29zErABwdC4Hi1fV9ZmxCU5IHLLKugtaw=";
+            };
+          })
           (pkgs.vscode-utils.buildVscodeMarketplaceExtension {
             mktplcRef = {
               publisher = "shd101wyy";

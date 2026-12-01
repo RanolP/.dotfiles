@@ -46,6 +46,7 @@ let wanted = {
     default_shell: 'nu'  # the [shells.nu] id below
     theme: 'dark'
     dark_theme_color_palette: 'nord'
+    tab_placement: 'left'  # vertical tabs; above | left | right | below
 }
 
 let before = (open --raw $ini)

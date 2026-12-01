@@ -17,6 +17,15 @@ let
     hash = "sha256-1D9otXxDvmKASBu/vtAEWv6kE+U+jG4OxZpRLZbGEF0=";
   };
 
+  # ego lite's browser-control skill, from the immutable v2.2.1 release asset
+  # (the zip also holds index.js and a flat ego-browser/ dir, so no single root
+  # to strip). Bump the version in the URL and the hash together.
+  egoBrowserRelease = pkgs.fetchzip {
+    url = "https://github.com/citrolabs/ego-lite/releases/download/v2.2.1/ego-browser-v2.2.1.zip";
+    hash = "sha256-4nKiPuqJbGcQwGie2jxNkZ1M5bvcOPe+akUk4WCAsMc=";
+    stripRoot = false;
+  };
+
   # Official Notion agent skills; only notion-cli exists so far. Declarative
   # equivalent of `npx skills add makenotion/skills --skill notion-cli`.
   notionSkills = pkgs.fetchFromGitHub {
@@ -286,6 +295,7 @@ let
     # to one source, not a copy.
     "시말서" = localSkill "apology";
     skill-creator = "${anthropicsSkills}/skills/skill-creator";
+    ego-browser = "${egoBrowserRelease}/agent-skills/ego-browser";
     notion-cli = "${notionSkills}/skills/notion-cli";
     typesafe-ai = "${typesafeSkills}/skills/typesafe-ai";
     supermemory-search = supermemorySearchSkill;

@@ -62,6 +62,29 @@ let
     url = "https://cdn.ego.app/setup/macos/arm64/egolite-Y7MbxKIuhzFB.dmg";
     hash = "sha256-ljFJBVVclmwb8j2iYEmYtA4fCjnqvxL93oEJ3B/Dwr8=";
   };
+  # Mounts `dmg`, copies `bundle` out of it to `app` with ditto (keeps the
+  # signature), and records the dmg path in `stampName`, so a rebuild re-copies
+  # only when the source dmg changed or the app is missing.
+  installDmgApp =
+    {
+      dmg,
+      bundle,
+      app,
+      stampName,
+    }:
+    ''
+      dmg="${dmg}"
+      stamp="${config.home.homeDirectory}/Applications/${stampName}"
+      if [ ! -d "${app}" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$dmg" ]; then
+        $DRY_RUN_CMD mkdir -p "${config.home.homeDirectory}/Applications"
+        mnt="$($DRY_RUN_CMD mktemp -d)"
+        $DRY_RUN_CMD /usr/bin/hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
+        $DRY_RUN_CMD rm -rf "${app}"
+        $DRY_RUN_CMD /usr/bin/ditto "$mnt/${bundle}" "${app}"
+        $DRY_RUN_CMD /usr/bin/hdiutil detach "$mnt"
+        $DRY_RUN_CMD sh -c "printf '%s' '$dmg' > '$stamp'"
+      fi
+    '';
 in
 {
   imports = [
@@ -211,35 +234,21 @@ in
   # any later release satisfies. If a bump ever loses the permission again,
   # `sudo tccutil reset Accessibility com.federicoterzi.espanso` and re-grant --
   # never re-grant while a signature-broken copy is the one installed.
-  home.activation.espanso = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    dmg="${espansoDmg}/Espanso.dmg"
-    stamp="${config.home.homeDirectory}/Applications/.espanso-dmg-source"
-    if [ ! -d "${espansoApp}" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$dmg" ]; then
-      $DRY_RUN_CMD mkdir -p "${config.home.homeDirectory}/Applications"
-      mnt="$($DRY_RUN_CMD mktemp -d)"
-      $DRY_RUN_CMD /usr/bin/hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
-      $DRY_RUN_CMD rm -rf "${espansoApp}"
-      $DRY_RUN_CMD /usr/bin/ditto "$mnt/Espanso.app" "${espansoApp}"
-      $DRY_RUN_CMD /usr/bin/hdiutil detach "$mnt"
-      $DRY_RUN_CMD sh -c "printf '%s' '$dmg' > '$stamp'"
-    fi
-  '';
+  home.activation.espanso = lib.hm.dag.entryAfter [ "writeBoundary" ] (installDmgApp {
+    dmg = "${espansoDmg}/Espanso.dmg";
+    bundle = "Espanso.app";
+    app = espansoApp;
+    stampName = ".espanso-dmg-source";
+  });
 
   # Copies ego lite only when the fetched dmg changed, so a self-updated app
-  # survives rebuilds. Same mount + ditto as espanso (keeps the signature).
-  home.activation.egoLite = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    dmg="${egoLiteDmg}"
-    stamp="${config.home.homeDirectory}/Applications/.ego-lite-dmg-source"
-    if [ ! -d "${egoLiteApp}" ] || [ "$(cat "$stamp" 2>/dev/null)" != "$dmg" ]; then
-      $DRY_RUN_CMD mkdir -p "${config.home.homeDirectory}/Applications"
-      mnt="$($DRY_RUN_CMD mktemp -d)"
-      $DRY_RUN_CMD /usr/bin/hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
-      $DRY_RUN_CMD rm -rf "${egoLiteApp}"
-      $DRY_RUN_CMD /usr/bin/ditto "$mnt/ego lite.app" "${egoLiteApp}"
-      $DRY_RUN_CMD /usr/bin/hdiutil detach "$mnt"
-      $DRY_RUN_CMD sh -c "printf '%s' '$dmg' > '$stamp'"
-    fi
-  '';
+  # survives rebuilds.
+  home.activation.egoLite = lib.hm.dag.entryAfter [ "writeBoundary" ] (installDmgApp {
+    dmg = egoLiteDmg;
+    bundle = "ego lite.app";
+    app = egoLiteApp;
+    stampName = ".ego-lite-dmg-source";
+  });
 
   # Use `daemon` instead of `launcher` so espanso doesn't self-register a second plist
   launchd.agents.espanso.config.ProgramArguments = lib.mkForce [

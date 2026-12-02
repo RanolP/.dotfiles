@@ -22,6 +22,13 @@ in
   # keeps taking remote requests while the screen is dark.
   power.sleep.allowSleepByPowerButton = false;
 
+  # T3 Code opens its terminal with $SHELL (/bin/sh here) unless the server
+  # process carries T3CODE_TERMINAL_SHELL. It reads that only from its own
+  # launchd env (the `$SHELL -ilc` copy is an allowlist without it), so set it
+  # for GUI apps. Takes effect on the next T3 Code launch. Project scripts
+  # blank it on purpose and keep running in $SHELL.
+  launchd.user.envVariables.T3CODE_TERMINAL_SHELL = "/etc/profiles/per-user/ranolp/bin/nu";
+
   # Homebrew — GUI apps only (CLI tools go through nix)
   homebrew = {
     enable = true;

@@ -45,6 +45,27 @@ $env.config.hooks.pre_prompt = (
   | append {|| _windows-terminal-cwd }
 )
 
+# T3 Code's terminal hard-codes a VS Code ANSI palette and has no setting
+# for it, so send Nord over OSC 4/10/11/12 (same values as
+# bin/rex-project-theme). Re-sent each prompt because T3 resets the palette
+# whenever it reapplies its theme (light/dark switch).
+def _t3code-nord []: nothing -> nothing {
+  if ($env.TERM_PROGRAM? == "t3code") {
+    let esc = (char -u '1b')
+    let bel = (char -u '07')
+    let palette = [
+      "3b4252" "bf616a" "a3be8c" "ebcb8b" "81a1c1" "b48ead" "88c0d0" "e5e9f0"
+      "7b88a1" "bf616a" "a3be8c" "ebcb8b" "81a1c1" "b48ead" "8fbcbb" "eceff4"
+    ]
+    let ansi = ($palette | enumerate | each {|c| $"($esc)]4;($c.index);#($c.item)($bel)" } | str join)
+    print -n $"($ansi)($esc)]10;#d8dee9($bel)($esc)]11;#2e3440($bel)($esc)]12;#eceff4($bel)"
+  }
+}
+
+$env.config.hooks.pre_prompt = (
+  $env.config.hooks.pre_prompt | append {|| _t3code-nord }
+)
+
 # Starship's language modules (nodejs/python/...) scan the cwd for project
 # files; on a Windows-drive path under WSL (/mnt/..., served over 9p) that
 # scan is slow enough to hit starship's own timeout, so swap to the

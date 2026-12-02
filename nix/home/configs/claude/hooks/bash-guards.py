@@ -17,6 +17,7 @@ GUARDS = (
     "declarative-package-guard.py",
     "nsc-guard.py",
     "gui-launch-guard.py",
+    "sim-boot-guard.py",
     "leak-guard.py",
     "baseline-lock-guard.py",
 )

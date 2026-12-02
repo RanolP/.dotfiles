@@ -143,6 +143,15 @@
         ]
       },
       {
+        "matcher": "mcp__t3-code__device_open",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/sim-boot-guard.py"
+          }
+        ]
+      },
+      {
         "matcher": "Edit|Write",
         "hooks": [
           {

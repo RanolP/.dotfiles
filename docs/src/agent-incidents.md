@@ -188,6 +188,10 @@ The user: "agent-device가 자꾸 시뮬 켜서 컴퓨터 렉걸리게 만드는
 
 The hook runs on Bash (segments whose program is `agent-device`) and on `mcp__t3-code__device_open`. `boot` is always denied. Read-only subcommands (help, version, devices, `device status`, session, daemon, auth, connect, connection, disconnect, mcp, proxy, artifacts, web) pass bare. Every other subcommand needs `--udid`, `--serial` or `--device`, and a selector that names a Shutdown simulator or an AVD with no running emulator is denied too. The reason hands the command back as a `! <command>` line and points to a physical device. Test: `scripts/sim-boot-guard-test.py`.
 
+## 2026-12-02 -- questions
+
+The user: "자꾸 뭔 작업을 할 때 나한테 질문하는 기질이 강해짐. 질문하지 말고 다음으로 할 당연한 작업을 떠올린다. 바로 진행할 수 있다면 진행한다, 만약 되돌릴 수 없을 것 같다면 체크포인트하고 실행한다, 체크포인트가 불가능할 때만 사용자에게 묻고, 다른 방법도 고려해본다." and "질문 너무 많아". Sessions were stopping to ask before steps the context already settled. The rule became the (ladder) bullet in `nix/home/configs/.agents/AGENTS.md` under "Do every step your tools reach": name the obvious next step; reversible, do it; hard to reverse, take a checkpoint (commit, copy, draft) and do it; only with no checkpoint possible, look for another route and then ask once. The (target) rule was narrowed to deletion targets, so an ambiguous edit target is picked by evidence and checkpointed instead of asked about. Outside-visible mutations still go through the user, since no checkpoint undoes a send.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

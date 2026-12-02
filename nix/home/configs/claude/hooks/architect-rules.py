@@ -93,11 +93,31 @@ def transcript_model(data):
     return None
 
 
-def rules_for(data):
+# T3 Code sets this entrypoint. There the `hetero-subagents:*` agent types do
+# not run, and T3's own `delegate_task` reaches Codex instead, so the two
+# routing lines that name hetero-subagents are swapped for it.
+T3_ENTRYPOINT = "t3-code"
+
+HETERO_IMPLEMENTER = "to the hetero-subagents type the `Non-Claude agent types` session list names for that kind of unit."
+T3_IMPLEMENTER = "to a Codex child through T3 Code's `delegate_task` (call `orchestrator_capabilities` once first and take the codex model it lists for that kind of unit); in T3 Code `delegate_task` replaces every `hetero-subagents:*` agent type."
+HETERO_REVIEWER = "(plus `hetero-subagents:codex:gpt-6.2-astra` when a Claude worker wrote a high-stakes diff)"
+T3_REVIEWER = "(plus one read-only Codex review through `delegate_task` when a Claude worker wrote a high-stakes diff)"
+
+
+def is_t3(env=None):
+    return (env if env is not None else os.environ).get("CLAUDE_CODE_ENTRYPOINT") == T3_ENTRYPOINT
+
+
+def t3_rules(rules):
+    assert HETERO_IMPLEMENTER in rules and HETERO_REVIEWER in rules
+    return rules.replace(HETERO_IMPLEMENTER, T3_IMPLEMENTER).replace(HETERO_REVIEWER, T3_REVIEWER)
+
+
+def rules_for(data, env=None):
     """Return the delegation policy this session should receive."""
     model = payload_model(data) or transcript_model(data)
     if model is None or any(name in model for name in ARCHITECT_MODELS):
-        return RULES
+        return t3_rules(RULES) if is_t3(env) else RULES
     return LAZY_RULES
 
 
@@ -121,7 +141,7 @@ def main():
 
 def selftest():
     def architect(data):
-        return rules_for(data) is RULES
+        return rules_for(data, {}) is RULES
 
     assert architect({"model": "claude-fable-5"})
     assert architect({"model": "claude-fable-5[1m]"})
@@ -167,6 +187,12 @@ def selftest():
         assert architect({"transcript_path": empty})
     finally:
         os.unlink(empty)
+
+    # T3 Code swaps the hetero-subagents routing for delegate_task.
+    t3 = rules_for({"model": "claude-opus-5"}, {"CLAUDE_CODE_ENTRYPOINT": "t3-code"})
+    assert "hetero-subagents" not in t3.replace("`hetero-subagents:*`", "")
+    assert "delegate_task" in t3
+    assert rules_for({"model": "claude-opus-5"}, {"CLAUDE_CODE_ENTRYPOINT": "cli"}) is RULES
 
     assert RULES.startswith("## Architect mode")
     assert LAZY_RULES.startswith("## Delegation threshold")

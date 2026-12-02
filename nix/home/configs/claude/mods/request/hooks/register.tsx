@@ -402,7 +402,7 @@ const layoutOf = (r: ApprovalRequest): Layout | undefined => {
 // records whether the last drawing could show the whole question; an Approve
 // answer counts only when both happened. A module value: a reload forgets
 // it, and an answer to a forgotten dialog leaves the request pending.
-type OpenDialog = { id: string; question: string; position: string; isApprovable: boolean; isWatched?: true; idleMs?: number }
+type OpenDialog = { id: string; question: string; position: string; isApprovable: boolean; isDrawn?: true; isWatched?: true; idleMs?: number }
 const openDialogs = new Map<string, OpenDialog>()
 
 type Decision = { kind: 'approve' } | { kind: 'deny'; reason?: string } | { kind: 'none'; why: string }
@@ -423,7 +423,10 @@ const askOne = async ($: Ctx, r: ApprovalRequest, position: string): Promise<Dec
     if (answer.trim() === '') return { kind: 'none', why: 'kept for later' }
     if (answer === APPROVE) {
       if (!open.isWatched) return { kind: 'none', why: 'Approve was answered on a dialog this mod did not see asked' }
-      if (!open.isApprovable) return { kind: 'none', why: 'Approve was answered but the last drawing could not show the whole command' }
+      // A dialog this mod's render hook never drew was drawn by a front end outside the terminal tree (T3 Code over
+      // the Agent SDK); it shows the question unmeasured, so only the engine's length cap can be checked.
+      const isExternal = !open.isDrawn && question.length <= QUESTION_LIMIT
+      if (!open.isApprovable && !isExternal) return { kind: 'none', why: 'Approve was answered but the last drawing could not show the whole command' }
       return { kind: 'approve' }
     }
     return { kind: 'deny', ...(answer === DENY ? {} : { reason: answer.trim() }) }
@@ -606,6 +609,7 @@ export const register: Register = on => {
     const ours = ourDialog(e.props.questions)
     if (!ours) return next(e)
     const { open, q } = ours
+    open.isDrawn = true
     const r = (await requests($)).find(x => x.id === open.id && x.status === 'pending')
     const layout = r ? layoutOf(r) : undefined
     const tooLong = open.question.length > QUESTION_LIMIT

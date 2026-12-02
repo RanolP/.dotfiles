@@ -200,17 +200,16 @@ test('a request raised while a review is open gets its own dialog and decision',
   expect(String((await $.command.run(APPROVALS)).text)).toContain('1 pending approval request')
 })
 
-// Regression: Approve counted for a command the dialog cannot show whole, or from a dialog never drawn with it.
+// Regression: Approve counted for a command the dialog cannot show whole. A dialog never drawn by this mod's render
+// hook is an outside front end's (see the T3 Code tests below), not a refused drawing.
 // The engine refuses a drawing that drops an option, so Approve stays listed and its description says why it is out.
 const TALL = Array.from({ length: 30 }, (_, i) => `echo line ${i}`).join('\n')
-for (const [name, viewport] of [['too short a window', { columns: 120, rows: 20 }], ['an unmeasured surface', null], ['no drawing', false]] as const) {
+for (const [name, viewport] of [['too short a window', { columns: 120, rows: 20 }], ['an unmeasured surface', null]] as const) {
   test(`Approve is not offered or counted with ${name}`, async ($, on) => {
     const { drawn, shown, runs, nextStatus } = await start($, on, APPROVE, { viewport })
     await raise($, nextStatus, { command: TALL })
-    if (viewport !== false) {
-      expect(drawn).toEqual([[APPROVE, 'Deny']])
-      expect(shown[0]?.[0]?.description).toStartWith('Unavailable, runs nothing:')
-    }
+    expect(drawn).toEqual([[APPROVE, 'Deny']])
+    expect(shown[0]?.[0]?.description).toStartWith('Unavailable, runs nothing:')
     expect(runs).toEqual([])
     expect(String((await $.command.run(APPROVALS)).text)).toContain('1 pending approval request')
   })
@@ -221,6 +220,22 @@ test('Approve is not counted for a review longer than the dialog draws', async (
   const { shown, runs, nextStatus } = await start($, on, APPROVE, { viewport: { columns: 400, rows: 400, isFullscreen: false } })
   await raise($, nextStatus, { command: `echo ${'x'.repeat(2_100)}` })
   expect(shown[0]?.[0]?.description).toStartWith('Unavailable, runs nothing:')
+  expect(runs).toEqual([])
+})
+
+// Regression: Approve in T3 Code (Agent SDK front end, which draws the dialog itself so the render hook never fires)
+// left the request pending and ran nothing (2026-12-02).
+test('Approve on a dialog drawn outside the terminal runs the command', async ($, on) => {
+  const { runs, delivered, nextStatus } = await start($, on, APPROVE, { viewport: false })
+  expect(String((await raise($, nextStatus)).text)).toContain('R1 was approved')
+  await delivered
+  expect(runs).toEqual([{ argv: ['bash', '-c', RUN_WRAPPER, 'request', COMMAND], cwd: '/tmp' }])
+})
+
+// Regression: the external-front-end path letting through a review longer than the engine's question cap.
+test('Approve on a dialog drawn outside the terminal still respects the length cap', async ($, on) => {
+  const { runs, nextStatus } = await start($, on, APPROVE, { viewport: false })
+  await raise($, nextStatus, { command: `echo ${'x'.repeat(2_100)}` })
   expect(runs).toEqual([])
 })
 

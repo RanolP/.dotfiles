@@ -333,6 +333,7 @@ in
 
   home.username = "ranolp";
   home.stateVersion = "24.11";
+    ./programs/t3code.nix
 
   home.packages = with pkgs; [
     age

@@ -108,11 +108,51 @@ in
     };
     NSGlobalDomain."com.apple.mouse.tapBehavior" = 1;
     controlcenter.Bluetooth = false;
-    # Rex Settings > Shell ("Choose the command run when a new local terminal
-    # opens"): new local panes start nushell directly instead of the /bin/sh
-    # login shell.
-    CustomUserPreferences."com.superlogical.rex"."Workspace.terminalStartupCommand" =
-      "${pkgs.lib.getExe pkgs.nushell} --login";
+    # Rex preferences chosen in its Settings window. Written at activation;
+    # Rex can still change them until the next rebuild. Window frames,
+    # activity history, sync servers and migration flags are app state and
+    # stay out.
+    CustomUserPreferences."com.superlogical.rex" = {
+      # Settings > Shell ("Choose the command run when a new local terminal
+      # opens"): new local panes start nushell directly instead of the
+      # /bin/sh login shell.
+      "Workspace.terminalStartupCommand" = "${pkgs.lib.getExe pkgs.nushell} --login";
+      "Workspace.appearance" = "dark";
+      "Workspace.darkThemeID" = "merino-dark";
+      "Workspace.lightThemeID" = "merino-light";
+      "Workspace.interfaceStyle" = "blendTheme";
+      "Workspace.cursorShader" = "blazeTapered";
+      "Workspace.cursorShadersEnabled" = false;
+      "Workspace.activityGrouping" = "priority";
+      "Workspace.inactivePaneFadeMode" = "none";
+      "Workspace.usesStandardInactiveWindowPaneStyles" = true;
+      "Workspace.paneDensity" = "comfortable";
+      "Workspace.paneHeaderVisibility" = "always";
+      "Workspace.showsPaneHeaders" = true;
+      "Workspace.showsActivePaneBorder" = true;
+      "Workspace.shellIconTheme" = "default";
+      "Workspace.sidebarPosition" = "left";
+      "Workspace.sidebarShowsActivity" = false;
+      "Workspace.tabIconTintMode" = "off";
+      "Workspace.tabStyle" = "vertical";
+      "Workspace.launchKeyboardLayoutID" = "com.apple.keylayout.ABC";
+      "Workspace.experiments.usesNewQuickSwitcher" = true;
+      "Workspace.terminalFontName" = "Iosevka Nerd Font Mono";
+      "Workspace.terminalFallbackFontNames" = [ "D2Coding" ];
+      "Workspace.terminalFontPointSize" = 16.0;
+      "Workspace.terminalFontSmoothing" = false;
+      "Workspace.terminalCopyOnSelect" = true;
+      "Workspace.terminalCursorStyle" = "bar";
+      "Workspace.terminalCursorStyleForced" = false;
+      "Workspace.terminalUseThemePalette" = false;
+      "Workspace.terminalUsesDisplayP3" = true;
+      "rex.agents.names-sessions" = true;
+      "rex.developer-mode-enabled" = true;
+      "rex.server.run-mode" = "bundled";
+      "rex.server.automatic-restart-enabled" = true;
+      "rex.server.block-plugin-reload-enabled" = false;
+      "rex.server.web-client-origin-patterns" = [ "https://rex.superlogical.com" ];
+    };
     # Cap Xcode / xcodebuild parallel compile tasks to the 4 P-cores on this
     # 24 GB Mac to avoid swap storms during iOS/macOS builds.
     CustomUserPreferences."com.apple.dt.Xcode".IDEBuildOperationMaxNumberOfConcurrentCompileTasks = 4;

@@ -1,0 +1,29 @@
+{
+  "favorites": [
+    {
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "provider": "antigravity",
+      "model": "gemini-4-neon"
+    }
+  ],
+  "storageCleanup": {
+    "worktreeAfterDays": 21,
+    "worktreeOnMerge": true,
+    "worktreeOnDelete": true
+  },
+  "requireConnectDeviceApproval": true,
+  "defaultRuntimeMode": "auto",
+  "enableAgentDeviceAccess": true,
+  "enableDeviceSupport": true,
+  "idleCompaction": "onReturn",
+  "autoResumeLimitedThreads": true,
+  "providerInstances": {
+    "antigravity": {
+      "driver": "antigravity",
+      "enabled": true
+    }
+  }
+}

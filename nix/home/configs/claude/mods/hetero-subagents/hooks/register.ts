@@ -715,6 +715,10 @@ export const register: Register = (on) => {
     let cwd: string
     let writableRoots: string[] = []
     try {
+      // T3 Code (CLAUDE_CODE_ENTRYPOINT=t3-code) cannot run these types; its own delegate_task reaches Codex.
+      if ((await $.env.get('CLAUDE_CODE_ENTRYPOINT').catch(() => undefined)) === 't3-code') {
+        return { deny: `${e.subagentType} does not run in T3 Code; send this unit through T3 Code's delegate_task with a codex model from orchestrator_capabilities, keeping the same brief.` }
+      }
       const spawnCwd = e.cwd ?? await $.session.cwd()
       if (TYPES[type].sandbox === 'read-only') {
         writableRoots = [await workspaceRoot((argv, init) => $.process.run(argv, init), spawnCwd)]

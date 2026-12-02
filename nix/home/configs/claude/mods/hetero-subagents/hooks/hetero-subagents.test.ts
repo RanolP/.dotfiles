@@ -392,6 +392,18 @@ test('a codex spawn without a writable line is denied with the brief fix', async
   expect(spawnCalls).toBe(0)
 })
 
+// Regression: in T3 Code a hetero type spawned into a session that cannot run it, while T3's delegate_task could.
+test('in T3 Code a hetero spawn is denied and points at delegate_task', async ($, on) => {
+  mock.env(on, { HOME: '/home/test', CLAUDE_CODE_ENTRYPOINT: 't3-code' })
+  let spawnCalls = 0
+  on('agent.spawn', async () => { spawnCalls++; return { agentId: 'must-not-spawn', model: 'gpt-6.2-astra' } })
+
+  const result = await $.agent.spawn({ prompt: 'Review the implementation.', subagentType: 'hetero-subagents:codex:gpt-6.2-astra', cwd: '/repo' } satisfies AgentSpawnArgs)
+
+  expect(result.deny).toContain('delegate_task')
+  expect(spawnCalls).toBe(0)
+})
+
 // Regression: a read-only reviewer was forced to claim write access and a code-writing finish line before it could inspect the workspace.
 test('a read-only codex spawn needs neither writable nor Done when and defaults its root to the workspace', async ($, on) => {
   const remembered: Record<string, unknown>[] = []

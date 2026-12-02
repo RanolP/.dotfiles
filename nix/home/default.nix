@@ -412,6 +412,10 @@ in
         source = ./configs/claude/hooks/gui-launch-guard.py;
         executable = true;
       };
+      ".claude/hooks/sim-boot-guard.py" = {
+        source = ./configs/claude/hooks/sim-boot-guard.py;
+        executable = true;
+      };
       # Hard-deny ssh: promote it to the user's own TTY via `! ssh ...`.
       ".claude/hooks/ssh-guard.py" = {
         source = ./configs/claude/hooks/ssh-guard.py;

@@ -182,8 +182,15 @@ On 2026-11-06 the agent of session `eb5734aa` built an iOS app (`<app>`) in two 
 
 `.stignore-shared` gained `(?d)**/ios/build-*` and `(?d)**/DerivedData`. The user's decision: "worktree가 syncthing에 있어도 돼. 근데 저따위로 지맘대로 ignored file을 ignored가 아니게 만들진 못하게 해;;;" (a worktree may stay inside syncthing, but an agent must not on its own turn ignored files into synced ones). So skill `worktree` section 3 keeps build outputs and caches at the tool's default location -- Xcode's default DerivedData with `-derivedDataPath` left off -- and lets an output-path option name only a path a `.stignore-shared` rule already matches.
 
+## 2026-12-02 -- agent-device booted simulators and lagged the Mac
+
+The user: "agent-device가 자꾸 시뮬 켜서 컴퓨터 렉걸리게 만드는데 이거 불법으로 못만드냐 하네스로 풀어야 할 거 같음", then "아니 언제나 지정하게 해" (always make it name the device). agent-device 0.20.9 `open` boots the selected device when it is not running (`agent-device help open`), and no env variable or config switch turns auto-boot off. The iOS inventory includes shutdown simulators, so an unpinned call can pick one and boot it, and Android defaults to selecting a running AVD only. A prose rule would not hold, so `nix/home/configs/claude/hooks/sim-boot-guard.py` denies it at the call.
+
+The hook runs on Bash (segments whose program is `agent-device`) and on `mcp__t3-code__device_open`. `boot` is always denied. Read-only subcommands (help, version, devices, `device status`, session, daemon, auth, connect, connection, disconnect, mcp, proxy, artifacts, web) pass bare. Every other subcommand needs `--udid`, `--serial` or `--device`, and a selector that names a Shutdown simulator or an AVD with no running emulator is denied too. The reason hands the command back as a `! <command>` line and points to a physical device. Test: `scripts/sim-boot-guard-test.py`.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |
 |---|---|---|---|
 | shared-GPU jobs queue on measured free VRAM, util and RAM, never one exclusive lock | the GPU project's own run wrapper (the one path); memory `heavy-runs-memory-capped` | PreToolUse hook in that project (Bash/Agent/SendMessage, denies `flock … .gpu.lock`, names the wrapper) | 2026-11-27 (x2 in one session: owner "잠금을 스마트하게 하자 제발", then GPU at 16% with workers still on flock) |
+| agent-device never boots a simulator or emulator and always names its device | `nix/home/configs/claude/hooks/sim-boot-guard.py` | PreToolUse hook (Bash `agent-device`, `mcp__t3-code__device_open`) | 2026-12-02 |

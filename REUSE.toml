@@ -237,6 +237,7 @@ path = [
     "nix/home/configs/claude/hooks/nsc-guard.py",
     "nix/home/configs/claude/hooks/publish-guard.py",
     "nix/home/configs/claude/hooks/gui-launch-guard.py",
+    "nix/home/configs/claude/hooks/sim-boot-guard.py",
     "nix/home/configs/claude/hooks/rex-project-theme.py",
     "nix/home/configs/claude/hooks/slack-subagent-guard.py",
     "nix/home/configs/claude/hooks/baseline-lock-guard.py",
@@ -440,6 +441,7 @@ path = [
     "scripts/leak-guard-test.py",
     "scripts/nsc-guard-test.py",
     "scripts/gui-launch-guard-test.py",
+    "scripts/sim-boot-guard-test.py",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 RanolP"

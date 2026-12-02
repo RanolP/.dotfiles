@@ -18,15 +18,15 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 - (typed result) When a result feeds another agent, a routing decision or a synthesis, name its exact fields and types, no prose wrapper; check the shape on receipt and on a mismatch `SendMessage` the same worker once.
 - (codex commit) A codex worker stages; main or the user's `!` commits, because the codex seatbelt sandbox blocks the keyboxd socket and signed commits fail inside it.
 - (clock) After a long turn, answer with what is known and deepen only when asked. A `/loop` or scheduled run exits on a pass/fail command named up front, never on a duration.
-- (load) Raise a heavy local job per (approval) with its cost and current load in one line, measuring its memory on a small input before a large one; reuse a running emulator or build; brief workers to "stop and report if a build is needed"; stop every emulator, Metro and Gradle daemon (`./gradlew --stop`) you started (`docs/src/agent-incidents.md`, 2026-10-15: one unasked `assembleDebug`, load average 25).
+- (load) Raise a heavy local job per (approval) with its cost and current load in one line, measuring its memory on a small input before a large one; reuse a running emulator or build; brief workers to "stop and report if a build is needed"; stop every emulator, Metro and Gradle daemon (`./gradlew --stop`) you started.
 
 ## Escalate one hard question to `oracle`, from a worker as readily as from main
 - WHEN committing to an approach that is expensive to reverse, or reporting done when that unlocks an irreversible step (prod migration, column drop, publish): spawn `subagent_type: "oracle"` with NO `model` param, passing `question:` and `context:`, from a worker or main, wherever the evidence sits; then state the verdict in your own words and surface any `suggest_more` other than `none`.
 
 ## Reader-facing text goes through the `articulate` skill
-- (deliver) Ship a result the user opens or listens to (HTML page, wav/mp3 set) as a published Artifact link, audio uploaded as `asset: true` files the page plays; when the user objects to a local file, move that same page into an Artifact (2026-11-24: a blind TTS test handed over as a scratchpad path, then cut to a bare folder of mp3s).
+- (deliver) Ship a result the user opens or listens to (HTML page, wav/mp3 set) as a published Artifact link, audio uploaded as `asset: true` files the page plays; when the user objects to a local file, move that same page into an Artifact.
 - Write an Artifact page, PR or issue body, doc or long message through skill `articulate`; its process facts and open findings go in the chat reply.
-- (live target) Publish only a complete state to an artifact the user shares, send probes to a fresh throwaway artifact, and read the user's version numbers back before acting (`docs/src/agent-incidents.md`, 2026-07-30).
+- (live target) Publish only a complete state to an artifact the user shares, send probes to a fresh throwaway artifact, and read the user's version numbers back before acting.
 - (keep it current) A deliverable the user reads goes into the page they have open, not a side markdown file; republish in the same turn as every fix commit, labelling which build each recording shows.
 
 ## Plans, questions, PRs, web lookups

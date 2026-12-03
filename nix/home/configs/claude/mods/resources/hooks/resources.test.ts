@@ -695,7 +695,7 @@ test('regression: a subagent spawned with `Budget: 10 min` gets the 75% phase li
   }) as unknown as Parameters<typeof register>[0]
   register(on, {})
   let now = 1_000_000
-  const engine = { clock: { now: () => now }, ui: { log: () => undefined } }
+  const engine = { clock: { now: async () => now }, ui: { log: () => undefined } } // async like the real $.clock.now(); a sync mock hid the unawaited-NaN bug
   const spawn = hooks.spawn as unknown as (...a: unknown[]) => Promise<unknown>
   const call = hooks.call as unknown as (...a: unknown[]) => Promise<{ context?: string[] }>
   await spawn(engine, { prompt: 'Budget: 10 min\nDo work' }, async () => ({ agentId: 'budgeted' }))

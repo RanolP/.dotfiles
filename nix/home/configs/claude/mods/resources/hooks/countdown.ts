@@ -31,7 +31,7 @@ export const registerCountdown: Register = (on) => {
     const r = await next(e)
     try {
       const id = (r as { agentId?: string }).agentId
-      if (budgetMin !== undefined && id) agents.set(id, { startMs: $.clock.now(), budgetMin })
+      if (budgetMin !== undefined && id) agents.set(id, { startMs: await $.clock.now(), budgetMin })
     } catch (err) { $.ui.log(`countdown: spawn failed (${String(err).slice(0, 160)})`, { to: 'debug' }) }
     return r
   })
@@ -42,7 +42,7 @@ export const registerCountdown: Register = (on) => {
       const id = (e as { agentId?: string }).agentId
       const tracked = id ? agents.get(id) : undefined
       if (!tracked || 'deny' in result) return result
-      const line = countdownLine($.clock.now() - tracked.startMs, tracked.budgetMin)
+      const line = countdownLine(await $.clock.now() - tracked.startMs, tracked.budgetMin)
       return { ...result, context: [...('context' in result ? result.context ?? [] : []), line] }
     } catch (err) {
       $.ui.log(`countdown: tool call failed (${String(err).slice(0, 160)})`, { to: 'debug' })

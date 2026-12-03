@@ -322,6 +322,7 @@ let
 in
 {
   imports = [
+    ./programs/antigravity.nix
     ./programs/figma-cli.nix
     ./programs/git.nix
     ./programs/jira-cli.nix

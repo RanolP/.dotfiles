@@ -1,0 +1,1 @@
+{"decision":"deny","reason":"Gemini subagents are off. Hand this sub-task to T3 Code's delegate_task with provider codex or claudeAgent; when delegate_task is not in your tool list, do the sub-task yourself in this conversation."}

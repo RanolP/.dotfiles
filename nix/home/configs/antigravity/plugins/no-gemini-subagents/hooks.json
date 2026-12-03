@@ -1,0 +1,26 @@
+{
+  "no-gemini-subagents": {
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [{ "type": "command", "command": "cat >/dev/null; cat ./deny.json", "timeout": 5 }]
+      },
+      {
+        "matcher": "define_subagent",
+        "hooks": [{ "type": "command", "command": "cat >/dev/null; cat ./deny.json", "timeout": 5 }]
+      },
+      {
+        "matcher": "manage_subagents",
+        "hooks": [{ "type": "command", "command": "cat >/dev/null; cat ./deny.json", "timeout": 5 }]
+      },
+      {
+        "matcher": "browser_subagent",
+        "hooks": [{ "type": "command", "command": "cat >/dev/null; cat ./deny.json", "timeout": 5 }]
+      },
+      {
+        "matcher": "swarm_.*",
+        "hooks": [{ "type": "command", "command": "cat >/dev/null; cat ./deny.json", "timeout": 5 }]
+      }
+    ]
+  }
+}

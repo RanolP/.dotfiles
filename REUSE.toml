@@ -388,6 +388,7 @@ path = [
     "nix/home/configs/figma-cli/figma_cli/**",
     "nix/home/programs/figma-cli.nix",
     "nix/home/programs/t3code.nix",
+    "nix/home/programs/antigravity.nix",
     "nix/home/programs/telemetry.nix",
     "nix/home/linux/pacman.nix",
     "docs/src/jira-cli.md",
@@ -514,6 +515,7 @@ path = [
     "nix/home/configs/pi/settings.json",
     "nix/home/configs/t3code/settings.json",
     "nix/home/configs/t3code/client-settings.json",
+    "nix/home/configs/antigravity/**",
     "nix/home/configs/opencode/opencode.jsonc",
 ]
 precedence = "aggregate"

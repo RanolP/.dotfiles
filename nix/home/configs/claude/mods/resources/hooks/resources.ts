@@ -3,6 +3,7 @@ import type { ResourceInput } from '../types'
 import { AGENT_ID_RE, guardPressure, infrastructure, loadLine, loadNotices, memoryPressure, processRows, shellJobs } from './load'
 import { matchFlights, parseClaudePgid, parseForkLines, parsePgidRows } from './attribution'
 import type { Flight } from './attribution'
+import { registerCountdown } from './countdown'
 
 function fnv1a(seed: string): number {
   let h = 0x811c9dc5
@@ -1186,7 +1187,8 @@ const activateResourceIo = ($: ResourceEngine, sessionId?: string) => {
   activeResourceIo = resourceIo($, undefined, sessionId)
   return activeResourceIo
 }
-export const registerResources: Register = (on) => {
+export const registerResources: Register = (on, options) => {
+  registerCountdown(on, options)
   on('turn.start', { turnId: /.*/ }, async ($, e, next) => {
     try { await turnStartResources(activateResourceIo($)) }
     catch (err) { $.ui.log(`resources: turn start failed (${String(err).slice(0, 160)})`, { to: 'debug' }) }

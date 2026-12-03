@@ -685,3 +685,24 @@ test('regression: a shell sharing claude\'s own process group is never attribute
   expect(await stopWorkerProcesses(io, WORKER, 101)).toBeUndefined()
   expect(shared.calls.some(a => a[0] === '/bin/kill' && (a[1] === '-TERM' || a[1] === '-KILL'))).toBe(false)
 })
+
+test('regression: a subagent spawned with `Budget: 10 min` gets the 75% phase line 8 minutes later, and one without a Budget line gets nothing', async () => {
+  const hooks: Record<string, (...args: never[]) => unknown> = {}
+  const on = ((event: string, matcher: unknown, hook?: (...args: never[]) => unknown) => {
+    const fn = hook ?? (matcher as (...args: never[]) => unknown)
+    if (event === 'agent.spawn') hooks.spawn = fn
+    if (event === 'tool.call' && (matcher as { tool?: unknown })?.tool instanceof RegExp && String((matcher as { tool: RegExp }).tool) === '/.*/' && !hooks.call) hooks.call = fn
+  }) as unknown as Parameters<typeof register>[0]
+  register(on, {})
+  let now = 1_000_000
+  const engine = { clock: { now: () => now }, ui: { log: () => undefined } }
+  const spawn = hooks.spawn as unknown as (...a: unknown[]) => Promise<unknown>
+  const call = hooks.call as unknown as (...a: unknown[]) => Promise<{ context?: string[] }>
+  await spawn(engine, { prompt: 'Budget: 10 min\nDo work' }, async () => ({ agentId: 'budgeted' }))
+  await spawn(engine, { prompt: 'Do work, no budget' }, async () => ({ agentId: 'plain' }))
+  now += 8 * 60000
+  const next = async () => ({})
+  expect((await call(engine, { tool: 'Read', agentId: 'budgeted' }, next)).context).toEqual(['⏱ 8/10 min elapsed (80%). Stop exploring: verify the best result so far and write your report.'])
+  expect((await call(engine, { tool: 'Read', agentId: 'plain' }, next)).context).toBeUndefined()
+  expect((await call(engine, { tool: 'Read' }, next)).context).toBeUndefined()
+})

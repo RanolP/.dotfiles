@@ -639,6 +639,22 @@ in
     fi
   '';
 
+  # Pi also rewrites ~/.pi/agent/mcp.json (/mcp toggles, `pi mcp add`): keep
+  # every server it wrote and put the repo's servers on top, as install.nu does.
+  home.activation.piMcp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    piDir="$HOME/.pi/agent"
+    out="$piDir/mcp.json"
+    repo=${./configs/pi/mcp.json}
+    run mkdir -p "$piDir"
+    live="$out"
+    [ -f "$live" ] || live=${pkgs.writeText "pi-mcp-empty.json" "{}"}
+    if ! run sh -c '${pkgs.jq}/bin/jq -s ".[0] + .[1] + {mcpServers: ((.[0].mcpServers // {}) + .[1].mcpServers)}" "$1" "$2" > "$0.merged" && chmod 0600 "$0.merged" && mv "$0.merged" "$0"' "$out" "$live" "$repo"; then
+      echo "piMcp: jq merge of $live (live) with $repo (repo) into $out failed; see the jq error above. $out is unchanged." >&2
+      rm -f "$out.merged"
+      exit 1
+    fi
+  '';
+
   programs.home-manager.enable = true;
 
   programs.mise = {

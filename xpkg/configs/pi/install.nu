@@ -60,3 +60,12 @@ print $"     (ansi blue)Merge(ansi reset) settings.json"
 let live_path = $'($agent)/settings.json'
 let live = if ($live_path | path exists) { open $live_path } else { {} }
 $live | merge (open $'($nix)/pi/settings.json') | to json --indent 2 | save -f $live_path
+
+# Pi also rewrites mcp.json (exposure and enabled toggles from /mcp, `pi mcp
+# add`), so keep every server it wrote and put the repo's servers on top.
+print $"     (ansi blue)Merge(ansi reset) mcp.json"
+let mcp_path = $'($agent)/mcp.json'
+let mcp_live = if ($mcp_path | path exists) { open $mcp_path } else { {} }
+let mcp_repo = (open $'($nix)/pi/mcp.json')
+let servers = ($mcp_live | get -o mcpServers | default {}) | merge ($mcp_repo.mcpServers)
+$mcp_live | merge $mcp_repo | upsert mcpServers $servers | to json --indent 2 | save -f $mcp_path

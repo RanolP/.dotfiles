@@ -490,6 +490,7 @@ path = [
     "nix/home/configs/pi/choco-pi/extensions/package.json",
     "nix/home/configs/pi/choco-pi/extensions/pnpm-lock.yaml",
     "nix/home/configs/pi/settings.json",
+    "nix/home/configs/pi/mcp.json",
     "nix/home/configs/t3code/settings.json",
     "nix/home/configs/t3code/client-settings.json",
     "nix/home/configs/antigravity/**",

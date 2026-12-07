@@ -530,6 +530,16 @@ export const register: Register = on => {
     return r
   })
 
+  // The classifier's deny goes to the user as Claude Code's own permission dialog: their approval there is a real
+  // allow, which sec-default honours, where the request dialog's approval of a denied call is refused at process.run.
+  // A failed hook is skipped and the classifier's verdict stands.
+  on('tool.judge', async ($, e, next) => {
+    const verdict = await next(e)
+    if (verdict.decision !== 'deny') return verdict
+    log($, `classifier denied ${e.tool} (${verdict.reason ?? 'no reason'}); asking the user`)
+    return { decision: 'ask', reason: `Auto mode's classifier denied this${verdict.reason ? `: ${verdict.reason}` : ''}. Approve to run it anyway.` }
+  })
+
   on('tool.call', { tool: RAISE_TOOL }, async ($, e) => {
     const { command, cwd, why_only_way, alternatives, blocks } = e
     if (!nonEmpty(command)) return toolError('Call raise_approval_request with command as the exact Bash command to run.')

@@ -5,7 +5,7 @@ description: Survey the Claude memories saved across every project, plus the use
 
 # Memory review
 
-Memories are written wherever the work happened, so a correction that applies on every host can sit in one project folder forever. This skill reads the whole store, sorts it by where each memory belongs, and hands the user a ranked shortlist. It recommends; the user picks; `dotfiles:evolve` does the moving.
+Memories are written wherever the work happened, so a correction that applies on every host can sit in one project folder forever. This skill reads the whole store, sorts it by where each memory belongs, and hands the user a ranked shortlist. It recommends; the user picks; `dotfiles-evolve` does the moving.
 
 Nothing is deleted here. This skill only reads; the transcript pass in step 5 writes its extract to the scratchpad and nowhere else.
 
@@ -86,4 +86,4 @@ Add the kept classes to the step 4 table, one row each with the count, dates and
 
 ---
 
-*Paired with `dotfiles:evolve`, which performs the move this skill recommends.*
+*Paired with `dotfiles-evolve`, which performs the move this skill recommends.*

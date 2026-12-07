@@ -1,9 +1,9 @@
 ---
-name: dotfiles:evolve
+name: dotfiles-evolve
 description: Move a chosen memory into the shared agent rules in `~/.dotfiles`, sweep the docs the new rule contradicts, remove the memory file, its `MEMORY.md` line and any links pointing at it, then report the deploy state and hand the user the rebuild command. Use when the user picks a memory to promote into a rule, accepts a `memory-review` recommendation, or invokes this skill with no target at all.
 ---
 
-# dotfiles:evolve
+# dotfiles-evolve
 
 A rule in `nix/home/configs/.agents/AGENTS.md` ships to every agent on every host through Home Manager. A memory reaches one project folder. This skill moves one memory across that gap and leaves nothing stale behind on either side.
 

@@ -15,8 +15,8 @@ Read the candidates' `SKILL.md` before answering, so the pointer rests on the sk
 | Need | Skill | Its neighbour, and the difference |
 |---|---|---|
 | A mistake the user corrected twice | `correct` | `rule-write` lands one rule; `correct` picks a guard above prose first |
-| One durable instruction into the rules | `rule-write` | `dotfiles:evolve` starts from a saved memory and deletes it after |
-| Which memories belong in the rules | `memory-review` | ranks only; `dotfiles:evolve` performs the move |
+| One durable instruction into the rules | `rule-write` | `dotfiles-evolve` starts from a saved memory and deletes it after |
+| Which memories belong in the rules | `memory-review` | ranks only; `dotfiles-evolve` performs the move |
 | Stress-test a plan by questioning | `grill-me` | `prototype` settles the keys an experiment can; `interrogate` attacks a built change |
 | Pick among designs by running them | `prototype` | `arena` runs rival full implementations and a judge |
 | Check a state model's transitions | `quint-verify` | `prototype` Branch A lets the user drive it by hand |

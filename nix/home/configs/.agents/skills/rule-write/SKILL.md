@@ -5,7 +5,7 @@ description: Land ONE durable instruction as a rule in the shared agent rules fi
 
 # rule-write
 
-One candidate instruction in, one rule landed. The caller decides WHAT to record -- `dotfiles:evolve` brings a promoted memory, `apology` brings a recurrence guard, the user brings a correction they just gave. This skill owns everything from that candidate to the rebuild handoff.
+One candidate instruction in, one rule landed. The caller decides WHAT to record -- `dotfiles-evolve` brings a promoted memory, `apology` brings a recurrence guard, the user brings a correction they just gave. This skill owns everything from that candidate to the rebuild handoff.
 
 Works on one instruction at a time. Several candidates that belong in the same rule are merged into that rule in a single pass.
 

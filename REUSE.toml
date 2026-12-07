@@ -3,7 +3,8 @@ version = 1
 [[annotations]]
 path = [
     "nix/home/configs/.agents/skills/diagnose/SKILL.md",
-    "nix/home/configs/.agents/skills/update/SKILL.md",
+    ".claude/skills/update/SKILL.md",
+    ".agents/skills/update",
     "nix/home/configs/.agents/skills/record-replay/SKILL.md",
     "nix/home/configs/.agents/skills/tdd/SKILL.md",
     "nix/home/configs/.agents/skills/grill-me/SKILL.md",

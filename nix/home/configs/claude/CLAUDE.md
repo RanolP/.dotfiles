@@ -10,7 +10,7 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 - (report) Every `Stop when:` carries the defaults: an ambiguous instruction or target, a failed command or check, an abnormal exit, a critical system alert (memory pressure level 3+, a critical-pressure Bash deny). On one the worker sends `SendMessage` to `main` at once and waits for the reply.
 - (supervise) Read a running worker's state from its `outputFile` or transcript, redirect it with `SendMessage`, halt it with `TaskStop`; on a memory-pressure alert, first stop the worker behind the heavy process.
 - (review) Full review (`articulate` goldfish reviews or `code-reviewer`) for text a person reads that outlives the task or a diff that ships; a content check (conflicts with existing rules, dropped fields, wrong facts) for lasting text only agents read; none for what dies with the task.
-- (multi-step) State the whole step set in the reply before the first starts.
+- (multi-step) When you plan multi-step work for yourself, write the whole step set in your task list before the first starts; the reply to the user follows the output style.
 - (typed result) A result feeding another agent, a routing decision or a synthesis names its exact fields and types, no prose wrapper; check the shape on receipt, and on a mismatch `SendMessage` the same worker once.
 - (codex commit) A codex worker stages; main or the user's `!` commits (the codex seatbelt sandbox blocks the keyboxd socket, so signed commits fail inside it).
 - (clock) After a long turn, answer with what is known; deepen when asked. A `/loop` or scheduled run exits on a pass/fail command named up front, never on a duration.

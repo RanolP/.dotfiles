@@ -1250,7 +1250,7 @@ export const registerResources: Register = (on, options) => {
     if (pressureDenied) return { deny: pressureDenied }
     const notes = await (async () => {
       const session = await io.sessionId()
-      return serialized(`load-notices/${session}`, async () => { const state = await readSession(io, session); return loadNotices(io, (await identityFor(io, session)).pid, state.owned, level) } )
+      return serialized(`load-notices/${session}`, async () => { const state = await readSession(io, session); return loadNotices(io, (await identityFor(io, session)).pid, state.owned, level, session) } )
     })().catch(err => {
       io.log(`resources: load notices failed: ${String(err)}`)
       return []

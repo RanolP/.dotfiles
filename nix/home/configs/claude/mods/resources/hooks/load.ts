@@ -33,9 +33,11 @@ export const loadLine = async (io: ResourceIo) => {
   return `load ${one.toFixed(1)}/${cores} cores (${one / cores >= 0.8 ? 'high' : 'normal'})`
 }
 
-const candidateLines = (owned: OwnedResource[]) => owned
+const candidates = (owned: OwnedResource[]) => owned
   .filter(r => ['process', 'android-emulator', 'ios-simulator', 'metro', 'web-dev'].includes(r.kind))
   .sort((a, b) => (b.rss ?? 0) - (a.rss ?? 0))
+
+const candidateLines = (owned: OwnedResource[]) => candidates(owned)
   .map(r => r.pid === undefined ? `${r.kind} ${r.label}` : `pid ${r.pid} ${Math.round((r.rss ?? 0) / 1024)} MB ${r.label.slice(0, 80)} (started by ${startedBy(r.agentId)})`)
 
 export const pressureNotes = (level: number, one: number, cores: number, owned: OwnedResource[]) => {
@@ -120,7 +122,14 @@ export const guardPressure = (command: string, owned: OwnedResource[], level: nu
   return `memory pressure is critical (level ${level}); new Bash commands are blocked to prevent a system reset.\n${tail}`
 }
 
-export const loadNotices = async (io: ResourceIo, pid: number | undefined, owned: OwnedResource[], preReadLevel?: number) => {
+// The pressure situation a session was last told about. A note repeated on every tool call while level 2
+// persists fills the context and keeps the model re-handling a settled alert, so a session hears it once
+// per change: pressure level, load over cores, or the set of heavy processes it owns.
+const lastPressure = new Map<string, string>()
+const pressureKey = (level: number, one: number, cores: number, owned: OwnedResource[]) =>
+  [level, one > cores, ...candidates(owned).map(r => r.pid ?? r.label).sort()].join('|')
+
+export const loadNotices = async (io: ResourceIo, pid: number | undefined, owned: OwnedResource[], preReadLevel?: number, session?: string) => {
   if (pid !== undefined) {
     const nice = await run(io, ['/bin/ps', '-p', String(pid), '-o', 'nice='])
     // renice -n is an increment on macOS, so set the absolute value, and only when it must rise (non-root cannot lower it back).
@@ -128,7 +137,12 @@ export const loadNotices = async (io: ResourceIo, pid: number | undefined, owned
   }
   const level = preReadLevel ?? await memoryPressure(io)
   const { one, cores } = await loadReading(io)
-  return pressureNotes(level, one, cores, owned)
+  const notes = pressureNotes(level, one, cores, owned)
+  if (session === undefined) return notes
+  const key = pressureKey(level, one, cores, owned)
+  if (lastPressure.get(session) === key) return []
+  lastPressure.set(session, key)
+  return notes
 }
 
 type ProcessRow = { pid: number; ppid: number; rss: number; stat: string; command: string }

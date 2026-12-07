@@ -390,6 +390,7 @@ path = [
     "nix/home/programs/t3code.nix",
     "nix/home/programs/antigravity.nix",
     "nix/home/programs/telemetry.nix",
+    "nix/home/darwin/packages/mise.nix",
     "nix/home/linux/pacman.nix",
     "docs/src/jira-cli.md",
     "docs/src/codex.md",

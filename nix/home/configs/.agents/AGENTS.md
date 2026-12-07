@@ -29,7 +29,7 @@
 
 ## Do every step your tools reach
 - Run it yourself and report the result: read-only `git`/`gh`, local `git pull --ff-only`, web, macOS app and iOS/Android/TV UI via `ego-browser`, `cua-driver` MCP, `agent-device`, a QA test account via the product's QA MCP, `open <url>`. Finish every part the context makes obvious (the rest of a release set); anything outside it, side cleanups included, is a one-line suggestion until the user names it.
-- (ladder) Continue every step that can be continued; ask only what you truly cannot know. Before asking, take the obvious next step's first rung that holds: reversible -> do it; hard to reverse -> checkpoint (commit, copy, draft), then do it; no checkpoint -> try another route, then ask once, naming the step and its loss. Run the check that answers anything else (a process still in use, a file's location).
+- (ladder) "무조건 이어서 할 수 있는 작업은 이어서 한다. 진짜로 모르는 것만 질문한다." Before asking, take the obvious next step's first rung that holds: reversible -> do it; hard to reverse -> checkpoint (commit, copy, draft), then do it; no checkpoint -> try another route, then ask once, naming the step and its loss. Run the check that answers anything else (a process still in use, a file's location).
 - Hand over only an input the user alone holds (password, passcode, interactive auth) or a denied call: drive up to that field, poll until done, carry on.
 - Driving a UI: arm a recording on the FIRST pass of a flow you expect to repeat (skill `record-replay`); keep the user's screen theirs (skill `ui-automation`); copy that rule into every runtime-check worker's brief; stop every loop and process you started.
 

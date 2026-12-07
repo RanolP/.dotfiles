@@ -70,6 +70,12 @@ Push only to `claude/*` branches (`git push -u origin claude/<topic>`), unless p
 
 `claude/local-dev` holds checkpoint commits in the order the work happened. A reviewer needs the opposite: one concern per commit, in the order that explains the change. So publishing rebuilds the stack instead of moving it.
 
+While the work runs:
+
+- Commit each unit onto `claude/local-dev` as it lands, unpolished and unchecked; reshape its commits freely.
+- Run `git fetch --prune` as a visible step before the session's first commit, and keep the branch rebased on `git symbolic-ref --short refs/remotes/origin/HEAD`.
+- NEVER push `claude/local-dev`. `git-integrity-guard.py` allows only `--force-with-lease`, and only onto a PR with no non-author review.
+
 `git rebase -i` and `git add -p` are the human tools for this, and neither runs here -- the Bash tool refuses interactive flags. Rebuild by writing the intermediate states yourself:
 
 ```sh

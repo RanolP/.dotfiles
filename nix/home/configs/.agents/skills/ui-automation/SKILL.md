@@ -128,6 +128,16 @@ Each of these produced a wrong verdict once. Check the matching one before repor
 - **iOS runner signing and its env.** With no Apple ID account in Xcode, the default runner bundle ID fails with "No Accounts / No profiles"; start the daemon with `AGENT_DEVICE_IOS_TEAM_ID`, `AGENT_DEVICE_IOS_RUNNER_APP_BUNDLE_ID` and `AGENT_DEVICE_IOS_RUNNER_TEST_BUNDLE_ID` set to your team's prefix and leave `AGENT_DEVICE_IOS_PROVISIONING_PROFILE` unset, since it fights automatic signing. These are read only at daemon start, so kill the daemon first.
 - **`record start` stuck after a runner restart.** It keeps failing with "not reached a confirmed terminal state" until `~/.agent-device/sessions/<session>/screen-recording.resource.json` is moved aside. A `press` during recording can restart the runner, so check this first when a recording fails.
 
+## The user's screen is theirs
+
+- Launch automated surfaces behind the user's windows: web in an `ego-browser` Space; apps through `cua-driver` background delivery, foreground only for the one action that needs it; real Chrome only for DRM, with the flags below.
+- Raise a window once, at the step that needs it, and keep activate calls out of loops, timers and retries. A page that must stay in front gets the flags, or stop and ask.
+- Copy this section into every runtime-check worker's brief. Stop every loop and process you started before reporting, naming any that must keep running.
+
+## Designing the UI you check (the (UI) rule)
+
+Let the UI explain itself: pick the layout the data's real shape and volume call for, give each element one label, and when you reach for copy to explain layout or usage, fix the hierarchy or affordance instead. Keep field labels, units, empty-state guidance and accessible names.
+
 ## Keep an automated Chrome behind the user's windows
 
 - **Launch it in the background.** When a check needs a real Chrome (DRM), start it with `open -gna "Google Chrome" --args --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling ...`, so it neither takes the foreground nor stalls while hidden.

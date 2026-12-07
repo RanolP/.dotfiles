@@ -6,7 +6,7 @@ when_to_use: When you run a benchmark, report a speedup or regression you measur
 
 # Benchmark checklist
 
-Use this whenever you produce a performance number: a PR's before and after, a regression claim, a hillclimb harness, a library, config, model or backend choice, or an eval throughput. Answer every question from a run you made, never from reading the code. It extends the (baseline) rule in `AGENTS.md`: start from the production shape and name the bounding resource from counters taken during the run (`docs/src/agent-incidents.md`, 2026-10-06 and 2026-11-23, both misread speed numbers).
+Use this whenever you produce a performance number: a PR's before and after, a regression claim, a hillclimb harness, a library, config, model or backend choice, or an eval throughput. Answer every question from a run you made, never from reading the code. It carries the (baseline) rule pointed to from `AGENTS.md`: start an experiment from the production shape (batch size, model, effort) and report gains against it; before explaining a speed number, name the resource bounding it from counters taken during the run (`nvidia-smi`, `top`, I/O wait, a profiler) (`docs/src/agent-incidents.md`, 2026-10-06 and 2026-11-23, both misread speed numbers).
 
 A quick ballpark the user asked for takes one run: still answer questions 4 and 7, say it is one run, and run the rest only when that run looks wrong. A choice between options always gets the full checklist, because the user adopts the winner.
 

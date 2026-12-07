@@ -47,8 +47,8 @@ codex = "0.174.0"
 "npm:@informalsystems/quint" = "0.35.0"
 "pipx:reuse" = "6.3.0"
 "pipx:google-colab-cli" = "0.8.1"
-"ubi:namespacelabs/foundation" = { version = "0.0.604", exe = "nsc", matching = "nsc" }
+"github:namespacelabs/foundation" = { version = "0.0.604", bin = "nsc", platforms = { macos-arm64 = { asset_pattern = "nsc_*_darwin_arm64.tar.gz" }, macos-x64 = { asset_pattern = "nsc_*_darwin_amd64.tar.gz" }, linux-arm64 = { asset_pattern = "nsc_*_linux_arm64.tar.gz" }, linux-x64 = { asset_pattern = "nsc_*_linux_amd64.tar.gz" }, windows-arm64 = { asset_pattern = "nsc_*_windows_arm64.zip" }, windows-x64 = { asset_pattern = "nsc_*_windows_amd64.zip" } } }
 # No Windows build upstream; `os` keeps `mise install` on Windows from failing on it.
-"ubi:lightpanda-io/browser" = { version = "1.0.7", exe = "lightpanda", os = ["linux", "macos"] }
+"github:lightpanda-io/browser" = { version = "1.0.7", bin = "lightpanda", os = ["linux", "macos"], platforms = { macos-arm64 = { asset_pattern = "lightpanda-aarch64-macos" }, macos-x64 = { asset_pattern = "lightpanda-x86_64-macos" }, linux-arm64 = { asset_pattern = "lightpanda-aarch64-linux" }, linux-x64 = { asset_pattern = "lightpanda-x86_64-linux" } } }
 "github:blacktop/ipsw" = { version = "3.1.758", bin = "ipsw", os = ["linux", "macos"], platforms = { macos-arm64 = { asset_pattern = "ipsw_*_macOS_arm64.tar.gz" }, macos-x64 = { asset_pattern = "ipsw_*_macOS_x86_64.tar.gz" }, linux-arm64 = { asset_pattern = "ipsw_*_linux_arm64.tar.gz" }, linux-x64 = { asset_pattern = "ipsw_*_linux_x86_64.tar.gz" } } }
 "github:dwisiswant0/git-coworktree" = { version = "0.1.1", bin = "git-coworktree", os = ["linux", "macos"], platforms = { macos-arm64 = { asset_pattern = "git-coworktree_*_darwin_arm64.tar.gz" }, macos-x64 = { asset_pattern = "git-coworktree_*_darwin_amd64.tar.gz" }, linux-arm64 = { asset_pattern = "git-coworktree_*_linux_arm64.tar.gz" }, linux-x64 = { asset_pattern = "git-coworktree_*_linux_amd64.tar.gz" } } }

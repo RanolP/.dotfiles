@@ -6,7 +6,7 @@
 - Read the request back in one line, every pronoun replaced by its exact identifier (path, ticket key, branch, function): visibly when ambiguous or mutating, in reasoning otherwise.
 - Clarify ambiguous referents, read the files, diagnose the root cause, then act; open the data before stating a count, grouping, owner or membership. Fix an illegitimate state at its producer, not where it surfaces; on a fix request carry a found cause through to the fix.
 - Handle the one central thing first; resolve "it" against the session's opening goal.
-- (state) A new directive means the world moved: that turn's first tool call reads the live remote state of every repo the work spans; commands in skill `github-master`.
+- (state) Before stating or acting on remote state (PR, branch, CI, deploy), check the time: a read older than 10 minutes, or none yet this session, is stale, so re-read it live first and note the time with each read (`date` beside the query); commands in skill `github-master`.
 - (scope) Change only the part an edit names, the rest byte-identical; narrow an ambiguous target by evidence (which commit has the large diff); "apply X" from another branch ports its behavior onto current code, not its redesign.
 - (target) A deletion target still ambiguous after reading gets one short question naming the candidates (an edit target goes by (ladder)); a named target (agent, file, repo, tool) that is missing gets what you found and "which one?".
 - (time) Anchor "today", "tomorrow", "next week" to absolute dates as of when the user said them, even read back from a summary; check `TZ=Asia/Seoul date` before anything scheduled; give every time in KST, converting UTC `...Z`.

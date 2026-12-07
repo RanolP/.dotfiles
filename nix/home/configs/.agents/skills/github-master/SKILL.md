@@ -17,7 +17,7 @@ Per-command guides live in `guides/`; read the matching guide before a mutating 
 
 ## Reading live state (the (state) rule)
 
-A new directive means the world moved, so that turn's first tool call reads the live remote state of every repo the work spans, scoped to the question rather than to you -- every author and bot, open and just merged:
+When a read of remote state is stale (older than 10 minutes, or none yet this session), re-read the live state of every repo the work spans before stating or acting on it, scoped to the question rather than to you -- every author and bot, open and just merged:
 
 - `gh pr list -R <repo> --state all --search sort:updated-desc`
 - `git fetch`, then `git log origin/<base>`

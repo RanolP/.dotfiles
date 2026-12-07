@@ -198,7 +198,7 @@ The (ladder) rule did not hold. In a rhobot session the user wrote "올스탑하
 
 ## 2026-12-07 -- (state) moves from every directive to a staleness check
 
-The (state) rule made every new directive spend its first tool call on a live remote read, against the harness instruction not to re-derive facts already established. The user proposed: "Check time, if memory become stale, refresh." The rule now re-reads remote state (PR, branch, CI, deploy) before stating or acting on it when the last read is older than 10 minutes or there is none yet; each read notes the time with `date`. The 10-minute threshold is main's default, not the user's number. The PR-state incident above stays covered, since a stale or missing read still forces a live query.
+The (state) rule made every new directive spend its first tool call on a live remote read, against the harness instruction not to re-derive facts already established. The user proposed: "Check time, if memory become stale, refresh." The rule now re-reads remote state (PR, branch, CI, deploy) before stating or acting on it when the last read is older than 10 minutes or there is none yet; each read notes the time with `date`. The 10-minute threshold is main's default, not the user's number. The user added that they will hint at staleness themselves ("지금은?" and the like), so such a hint makes any read stale. The PR-state incident above stays covered, since a stale or missing read still forces a live query.
 
 ## Rule enforcers
 

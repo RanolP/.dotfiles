@@ -177,6 +177,11 @@ const execute = async ($: Ctx, r: ApprovalRequest): Promise<ExecResult> => {
     }
   } catch (err) {
     const durationMs = Date.now() - started
+    // Claude Code's built-in sec-default (seated on Team profiles) refuses a mod's re-run of a Bash call the
+    // classifier denied; no mod can run it, so the user runs it from their own prompt.
+    if (/repeats a Bash call that is not allowed/.test(errText(err))) {
+      return { exitCode: null, stdout: '', stderr: '', durationMs, failure: `not run: Claude Code's sec-default refuses a mod's re-run of a Bash call the auto-mode classifier denied (${errText(err)}). Hand the user the command as one \`! <command>\` line to run in their own prompt, and raise no further request for it.` }
+    }
     const failure = durationMs >= TIMEOUT_MS - 1000
       ? `timed out after ${TIMEOUT_MS / 1000} s and was killed (${errText(err)})`
       : `could not run: ${errText(err)}`

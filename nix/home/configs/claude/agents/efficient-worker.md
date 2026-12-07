@@ -4,7 +4,7 @@ description: Default background worker for one delegated unit (code change, inve
 model: sonnet
 background: true
 maxTurns: 150
-autoCompactWindow: 100000
+autoCompactWindow: 160000
 omitClaudeMd: true
 ---
 

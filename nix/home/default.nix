@@ -229,7 +229,6 @@ let
     copy-sync = localSkill "copy-sync";
     github-master = localSkill "github-master";
     jira-master = localSkill "jira-master";
-    jira-qa-batch = localSkill "jira-qa-batch";
     component-pixel-review = localSkill "component-pixel-review";
     design-review = localSkill "design-review";
     artificier-comparison = localSkill "artificier-comparison";
@@ -331,7 +330,7 @@ in
 
   home.packages = with pkgs; [
     age
-    # Composes the QA review videos built by the jira-qa-batch skill.
+    # Composes the synchronized-video comparisons built by the artificier-comparison skill.
     ffmpeg
     gnupg
     nix-your-shell

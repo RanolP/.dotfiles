@@ -227,7 +227,6 @@ let
   skills = {
     git-master = localSkill "git-master";
     copy-sync = localSkill "copy-sync";
-    ship = localSkill "ship";
     update = localSkill "update";
     github-master = localSkill "github-master";
     jira-master = localSkill "jira-master";

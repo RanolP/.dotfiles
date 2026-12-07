@@ -253,13 +253,8 @@ let
     visual-explainer = localSkill "visual-explainer";
     patch-review = localSkill "patch-review";
     constraint-evasion = localSkill "constraint-evasion";
-    claude-hook-management = localSkill "claude-hook-management";
-    memory-review = localSkill "memory-review";
     correct = localSkill "correct";
     create-verification-skill = localSkill "create-verification-skill";
-    # Nix store path names reject `:`, so the source directory is
-    # `dotfiles-evolve` while the link the user types carries the colon.
-    "dotfiles:evolve" = localSkill "dotfiles-evolve";
     prompt-authoring = localSkill "prompt-authoring";
     rule-write = localSkill "rule-write";
     ui-automation = localSkill "ui-automation";

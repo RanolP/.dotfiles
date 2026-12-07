@@ -102,8 +102,7 @@ for skill in (ls ($'($nix)/.agents/skills/*' | into glob) | where type == dir) {
     do -i { cp --recursive $skill.name $dest }
 }
 # nix/home/default.nix links apology a second time under the name the user
-# types. Its `dotfiles:evolve` link keeps the source name here, since `:` is
-# not a valid character in a Windows file name.
+# types.
 do -i { rm -rf $'($home)/.claude/skills/시말서' }
 do -i { cp --recursive $'($nix)/.agents/skills/apology' $'($home)/.claude/skills/시말서' }
 

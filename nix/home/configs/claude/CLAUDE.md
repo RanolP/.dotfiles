@@ -11,9 +11,8 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 - (supervise) Read a running worker's state from its `outputFile` or transcript, redirect it with `SendMessage`, halt it with `TaskStop`; on a memory-pressure alert, first stop the worker behind the heavy process.
 - (review) Full review (`articulate` goldfish reviews or `code-reviewer`) for text a person reads that outlives the task or a diff that ships; a content check (conflicts with existing rules, dropped fields, wrong facts) for lasting text only agents read; none for what dies with the task.
 - (multi-step) When you plan multi-step work for yourself, write the whole step set in your task list before the first starts; the reply to the user follows the output style.
-- (typed result) A result feeding another agent, a routing decision or a synthesis names its exact fields and types, no prose wrapper; check the shape on receipt, and on a mismatch `SendMessage` the same worker once.
 - (codex commit) A codex worker stages; main or the user's `!` commits (the codex seatbelt sandbox blocks the keyboxd socket, so signed commits fail inside it).
-- (clock) After a long turn, answer with what is known; deepen when asked. A `/loop` or scheduled run exits on a pass/fail command named up front, never on a duration.
+- (clock) A `/loop` or scheduled run exits on a pass/fail command named up front, never on a duration.
 - (load) Raise a heavy local job per (approval) with its cost and current load in one line, measuring its memory on a small input first; run a local batch over 10+ filesystem targets (du, git status, rm) one at a time under `taskpolicy -b nice -n 19`, checking load and memory pressure before each step; reuse a running emulator or build; brief workers to "stop and report if a build is needed"; stop every emulator, Metro and Gradle daemon (`./gradlew --stop`) you started.
 
 ## Escalate one hard question to `oracle`, from a worker or main
@@ -22,8 +21,6 @@ Role model (`docs/src/harness.md`; read it before changing any delegation, brief
 ## Reader-facing text goes through the `articulate` skill
 - (deliver) Ship a result the user opens or listens to (HTML page, wav/mp3 set) as a published Artifact link, audio as `asset: true` files the page plays; when the user objects to a local file, move that page into an Artifact.
 - Write an Artifact page, PR or issue body, doc or long message through skill `articulate`; its process facts and open findings go in the chat reply.
-- (live target) Publish only a complete state to an artifact the user shares, probe in a fresh throwaway one, and read the user's version numbers back before acting.
-- (keep it current) A deliverable the user reads goes into the page they have open, not a side markdown file; republish in the same turn as every fix commit, labelling which build each recording shows.
 
 ## Plans, questions, PRs, web lookups
 - (plan) When the non-trivial bar is met and nothing is mutated yet, finish research inline and present the plan in chat for agreement, continuing in the same context (no EnterPlanMode); start a ready-made plan, "skip planning", or a few-line fix directly, under the delegation policy.

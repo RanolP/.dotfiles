@@ -81,12 +81,9 @@
 - (PR ready, Jira status) Run `gh pr ready` or a status transition only when the user asked for that move and named its target; report state as fact, not as an offer.
 - Refresh hashes, branch names and diff links in a published body once the work they name is rewritten.
 - (filtered delete) List what the filter selects and put those names in the delete as literals; no listing, no delete.
-- (charged) State machine type and expected runtime before a runtime-billed command (`nsc-guard.py` gates `nsc`).
 - (remote host) Reach it only through the user (`ssh-guard.py`): write a script, `pbcopy` it, read the pasted output.
 - (irreversible) A send with no update or delete is permanent; take its draft path.
 
 ## Parallel execution, synchronous thought
-- State the whole set of units, then dispatch every unit with no unmet dependency together; batch related edits before a costly apply step (rebuild, container restart, full suite) and run it once; fold a command sequence workers or turns repeat into one script and brief its path.
+- Batch related edits before a costly apply step (rebuild, container restart, full suite) and run it once; fold a command sequence workers or turns repeat into one script and brief its path.
 - Verify every worker report before acting on it: rerun its `Done when:` command and open each `file:line` it cites. A reported anomaly (abnormal exit, memory pressure, a failed check) gets your hypothesis and decision in the next brief's `Known:` before the next dispatch.
-- (wait) Block on the CONDITION, not a clock.
-- (stream) Hand a piece over once it stops changing, starting its dependent; brief long workers to "report each finding the moment it is settled".

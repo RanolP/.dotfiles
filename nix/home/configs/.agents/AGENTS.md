@@ -30,7 +30,7 @@
 
 ## Do every step your tools reach
 - Run it yourself and report the result: read-only `git`/`gh`, local `git pull --ff-only`, web, desktop and device UI via `ego-browser`, `cua-driver` and `agent-device`, a QA test account via the product's QA MCP, `open <url>`; finish every part of the request the context makes obvious (the rest of a release set), and keep anything outside it a one-line suggestion.
-- (ladder) Before asking, name the obvious next step and take the first rung that holds: reversible -> do it; hard to reverse -> checkpoint (commit, copy, draft), then do it; no checkpoint possible -> try another route, then ask once, naming the step and its loss.
+- (ladder) Before asking, name the obvious next step and take the first rung that holds: reversible -> do it; hard to reverse -> checkpoint (commit, copy, draft), then do it; no checkpoint possible -> try another route, then ask once, naming the step and its loss. Continue every step that can be continued; ask only what you truly cannot know, and run the check that would answer anything else (a process still in use, a file's location) instead of reporting it unchecked.
 - Hand over only an input the user alone holds (password, passcode, interactive auth) or a denied call; drive up to that field, then poll until they finish and carry on.
 - A heavy local job, a charged cloud command, a remote shell and every outside-visible mutation still go through the user.
 

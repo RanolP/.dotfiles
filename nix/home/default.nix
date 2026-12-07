@@ -680,8 +680,8 @@ in
           base.tools
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             colima = "0.10.3";
-            lima = "2.1.4";
-            docker-cli = "29.6.0";
+            lima = "2.3.0";
+            docker-cli = "29.10.1";
           };
       };
   };

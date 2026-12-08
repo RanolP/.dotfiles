@@ -1,22 +1,8 @@
 {
   "name": "bg-compact",
-  "version": "0.1.0",
-  "description": "Pre-computes a summary before the auto-compact limit so the compaction is that summary plus every message after it.",
+  "version": "0.2.0",
+  "description": "Hands the engine's background-precomputed compaction summary a task-brief outline, and keeps a subagent's opening reminders through its compaction.",
   "author": {
     "name": "RanolP"
-  },
-  "userConfig": {
-    "preCompactRatio": {
-      "type": "number",
-      "title": "Pre-compaction ratio",
-      "description": "Fraction of the auto-compact limit at which a turn end forks the first summary. Between 0 and 1.",
-      "default": 0.6
-    },
-    "extendRatio": {
-      "type": "number",
-      "title": "Extend ratio",
-      "description": "Fraction of the auto-compact limit the tokens after the stored summary may reach before a turn end forks an extended summary. Between 0 and 1.",
-      "default": 0.3
-    }
   }
 }

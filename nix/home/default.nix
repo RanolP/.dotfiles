@@ -456,8 +456,6 @@ in
       # request: escalate a Bash call the auto-mode classifier denied; on the
       # user's /approvals approval the mod itself runs the exact command once.
       ".claude/mods/request".source = ./configs/claude/mods/request;
-      # bg-compact: give the engine's precomputed compaction summary a task-brief outline; keep subagent opening reminders
-      ".claude/mods/bg-compact".source = ./configs/claude/mods/bg-compact;
       # wakatime: in-process WakaTime heartbeat (replaces the claude-code-wakatime plugin, which spawned a node process per hook)
       ".claude/mods/wakatime".source = ./configs/claude/mods/wakatime;
       # Reuse the Claude policy scripts; the Codex adapter translates tool payloads.

@@ -1,8 +1,0 @@
-{
-  "name": "bg-compact",
-  "version": "0.2.0",
-  "description": "Hands the engine's background-precomputed compaction summary a task-brief outline, and keeps a subagent's opening reminders through its compaction.",
-  "author": {
-    "name": "RanolP"
-  }
-}

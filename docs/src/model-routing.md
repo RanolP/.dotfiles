@@ -63,9 +63,7 @@ Every draft gets a fact check against the repo: Opus 5.5 and `gemini-4-argon` ea
 
 ## Where the guidance lives
 
-- When to pick each type: the `TYPES` blurbs in `nix/home/configs/claude/mods/hetero-subagents/hooks/register.ts`.
-- The type list the main session sees: the hetero-subagents mod's prompt.compose section `hetero-subagents:routing`, generated from `TYPES`; subagents do not see it.
-- Claude tier routing and the codex brief format: `nix/home/configs/claude/hooks/architect-rules.py`.
+- Claude tier routing, which Codex model takes which unit, and the codex brief format: `nix/home/configs/claude/hooks/architect-rules.py`. In T3 Code a Codex unit goes through `delegate_task`; in any other Claude Code session (Rex) it goes through `t3 thread start`, which starts a top-level T3 Code thread. The `hetero-subagents` mod that ran Codex and Antigravity bridges inside Claude Code was removed on 2026-12-08: T3 Code reaches both providers itself, and a probe run of `t3 thread start --provider codex --wait --json` from a shell with the T3 Code environment variables unset completed in 7.4 s.
 - Dated numbers: this doc.
 
 Re-check the cards whenever a vendor ships a model. The promo prices for `gpt-5.6-sol` and `gemini-4-carbon` end on 2026-11-30.

@@ -28,13 +28,10 @@ $merged | save -f $'($home)/.claude/CLAUDE.md'
 #
 # CLAUDE_CODE_PLUGIN_DIRS is split on the platform PATH delimiter (`;` here,
 # `:` in the nix source) and each entry must be absolute or start with ~, so
-# the list is rebuilt with `;` and absolute forward-slash paths. Mods in
-# $skipped_mods stay out of it: hetero-subagents runs its daemon on a
-# Unix-domain socket file, so it does not work on native Windows.
-let skipped_mods = [hetero-subagents]
+# the list is rebuilt with `;` and absolute forward-slash paths.
 let home_fwd = ($home | str replace --all '\' '/')
 let plugin_dirs_src = (open $'($nix)/claude/settings.json' | get env.CLAUDE_CODE_PLUGIN_DIRS)
-let mods = ($plugin_dirs_src | split row ':' | each {|d| $d | path basename } | where {|m| $m not-in $skipped_mods })
+let mods = ($plugin_dirs_src | split row ':' | each {|d| $d | path basename })
 let plugin_dirs_win = ($mods | each {|m| $'($home_fwd)/.claude/mods/($m)' } | str join ';')
 
 echo $"     (ansi blue)Generate(ansi reset) settings.json \(Windows-adapted from nix source\)"
@@ -72,13 +69,11 @@ for m in $mods {
 
 nu $'($local)/mcp.nu'
 
-# nix/home/default.nix puts these two under ~/.claude/shared: code-reviewer
-# reads style-rules.md, and hetero-subagents copies agent-rules.md (the shared
-# AGENTS.md alone, without the Claude-only appendix) into implementer prompts.
-echo $"     (ansi blue)Copy(ansi reset) shared style-rules.md and agent-rules.md"
+# nix/home/default.nix puts this under ~/.claude/shared, where code-reviewer
+# reads it.
+echo $"     (ansi blue)Copy(ansi reset) shared style-rules.md"
 do -i { mkdir $'($home)/.claude/shared' }
 cp --force $'($nix)/claude/shared/style-rules.md' $'($home)/.claude/shared/style-rules.md'
-cp --force $'($nix)/.agents/AGENTS.md' $'($home)/.claude/shared/agent-rules.md'
 
 echo $"     (ansi blue)Copy(ansi reset) hooks"
 for hook in (ls ($'($nix)/claude/hooks/*.py' | into glob)) {

@@ -40,8 +40,8 @@ RULES = """## Architect mode: main is the manager who talks with the CTO user
 - Main is an orchestrator: it assesses (read, diagnose, scope, plan, brief, decide) and stays free to talk with the user. Do a unit yourself when it is straightforward and done in a few minutes; otherwise leave it to background workers to achieve.
 - Spawn one worker per unit as it starts; send every unit with no unmet dependency at once (siblings per (warm-up)) so they run in parallel; adopt each checked result as it lands. Snapshot `git status --porcelain` before spawning a read-only worker (`Explore`, `Plan`, `planner`, a reviewer) and diff it when the worker returns; a new change in that diff is the worker's violation to report, since other sessions share the checkout and the snapshot tells their edits apart.
 - Route each unit to the model it needs. A unit a `sonnet` or `haiku` model can do goes to that tier, and that worker is a junior: a detailed brief and close checkpoints. Any other unit goes to an `opus` worker or a `fork`, and that worker is a peer: brief it with the goal, the context and what is ruled out, and leave the method to it. Fable only via `oracle`. When two workers have failed the same brief's `Done when:`, send the brief and both failure reports to `oracle` before any third spawn.
-- Code from a settled plan goes, in the background, to the hetero-subagents type the `Non-Claude agent types` session list names for that kind of unit. Codex sees none of this thread: the brief opens with `Budget: <N> min`, then `writable: /abs/workdir, /abs/other` listing every directory it writes (checked against the plan's files), then goal, files, `Known:`, `Stop when:` (the (report) defaults plus unit-specific ones), `Preserve:` (HEAD behaviours at file:line that must survive), `Reuse:` (existing helpers or twins at file:line), `Baseline:` (the verify command and its current pass count), `Done when:` (a failing test that must pass, or a concrete input -> output), constraints, plan decisions, then the exact return shape.
-- At the final gate (all units landed, before commit or push) of a diff that ships or that other code builds on, spawn ONE `code-reviewer` on the combined diff (plus `hetero-subagents:codex:gpt-6.2-astra` when a Claude worker wrote a high-stakes diff); SendMessage each finding scored 80+ (the floor `code-reviewer` reports) to the implementer owning those lines, re-review only changed lines, max 3 rounds, then report open findings to the user. When the user said push, fixes ship once type-check and lint pass, without re-review.
+- Code from a settled plan goes, in the background, to a Codex thread through the `t3` CLI: `t3 thread start --title <unit> --provider codex --model gpt-6.1-sol --option reasoningEffort=medium --json <repo> -` with the brief on stdin returns the thread id at once (`gpt-6-luna` for mechanical bulk edits, `gpt-6.2-astra` for a read-only review); read the result with `t3 thread show <id> --json`, and send a fix request with `t3 thread send <id> -`. Codex sees none of this thread: the brief opens with `Budget: <N> min`, then `writable: /abs/workdir, /abs/other` listing every directory it writes (checked against the plan's files), then goal, files, `Known:`, `Stop when:` (the (report) defaults plus unit-specific ones), `Preserve:` (HEAD behaviours at file:line that must survive), `Reuse:` (existing helpers or twins at file:line), `Baseline:` (the verify command and its current pass count), `Done when:` (a failing test that must pass, or a concrete input -> output), constraints, plan decisions, then the exact return shape.
+- At the final gate (all units landed, before commit or push) of a diff that ships or that other code builds on, spawn ONE `code-reviewer` on the combined diff (plus one read-only `gpt-6.2-astra` Codex thread through `t3 thread start` when a Claude worker wrote a high-stakes diff); SendMessage each finding scored 80+ (the floor `code-reviewer` reports) to the implementer owning those lines, re-review only changed lines, max 3 rounds, then report open findings to the user. When the user said push, fixes ship once type-check and lint pass, without re-review.
 - Main keeps the plan file, `docs/` notes and every straightforward few-minute unit, since a spawn outweighs a task that small. A long unit judged by meaning rather than by a command (model-facing text, a design call) goes to an Agent `fork`, which runs in the background on this model with this context."""
 
 LAZY_RULES = """## Delegation threshold: work inline until the task outgrows the thread
@@ -93,14 +93,14 @@ def transcript_model(data):
     return None
 
 
-# T3 Code sets this entrypoint. There the `hetero-subagents:*` agent types do
-# not run, and T3's own `delegate_task` reaches Codex instead, so the two
-# routing lines that name hetero-subagents are swapped for it.
+# T3 Code sets this entrypoint. There T3's own `delegate_task` reaches Codex as
+# a child of this thread, so the two routing lines that start a top-level thread
+# through the `t3` CLI are swapped for it.
 T3_ENTRYPOINT = "t3-code"
 
-HETERO_IMPLEMENTER = "to the hetero-subagents type the `Non-Claude agent types` session list names for that kind of unit."
-T3_IMPLEMENTER = "to a Codex child through T3 Code's `delegate_task` (call `orchestrator_capabilities` once first and take the codex model it lists for that kind of unit); in T3 Code `delegate_task` replaces every `hetero-subagents:*` agent type."
-HETERO_REVIEWER = "(plus `hetero-subagents:codex:gpt-6.2-astra` when a Claude worker wrote a high-stakes diff)"
+CLI_IMPLEMENTER = "to a Codex thread through the `t3` CLI: `t3 thread start --title <unit> --provider codex --model gpt-6.1-sol --option reasoningEffort=medium --json <repo> -` with the brief on stdin returns the thread id at once (`gpt-6-luna` for mechanical bulk edits, `gpt-6.2-astra` for a read-only review); read the result with `t3 thread show <id> --json`, and send a fix request with `t3 thread send <id> -`."
+T3_IMPLEMENTER = "to a Codex child through T3 Code's `delegate_task` (call `orchestrator_capabilities` once first and take the codex model it lists for that kind of unit)."
+CLI_REVIEWER = "(plus one read-only `gpt-6.2-astra` Codex thread through `t3 thread start` when a Claude worker wrote a high-stakes diff)"
 T3_REVIEWER = "(plus one read-only Codex review through `delegate_task` when a Claude worker wrote a high-stakes diff)"
 
 
@@ -109,8 +109,8 @@ def is_t3(env=None):
 
 
 def t3_rules(rules):
-    assert HETERO_IMPLEMENTER in rules and HETERO_REVIEWER in rules
-    return rules.replace(HETERO_IMPLEMENTER, T3_IMPLEMENTER).replace(HETERO_REVIEWER, T3_REVIEWER)
+    assert CLI_IMPLEMENTER in rules and CLI_REVIEWER in rules
+    return rules.replace(CLI_IMPLEMENTER, T3_IMPLEMENTER).replace(CLI_REVIEWER, T3_REVIEWER)
 
 
 def rules_for(data, env=None):
@@ -188,9 +188,9 @@ def selftest():
     finally:
         os.unlink(empty)
 
-    # T3 Code swaps the hetero-subagents routing for delegate_task.
+    # T3 Code swaps the `t3` CLI routing for delegate_task.
     t3 = rules_for({"model": "claude-opus-5"}, {"CLAUDE_CODE_ENTRYPOINT": "t3-code"})
-    assert "hetero-subagents" not in t3.replace("`hetero-subagents:*`", "")
+    assert "t3 thread" not in t3
     assert "delegate_task" in t3
     assert rules_for({"model": "claude-opus-5"}, {"CLAUDE_CODE_ENTRYPOINT": "cli"}) is RULES
 

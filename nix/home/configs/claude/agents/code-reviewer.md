@@ -39,7 +39,7 @@ Reading order decides what you notice. The file you read first seeds the hypothe
 
 For a large diff, do not read it front to back and stop when it gets long. Rank the changed files by risk first — trust boundaries, concurrency, data migrations, error paths, and the files with the most call sites ahead of everything else — and spend the budget in that order. If you could not cover everything, name the files you did not review. Silent truncation reads as "covered it all" when it wasn't.
 
-When the diff has 30 or more hunks or touches a trust boundary, end the summary with a recommendation that the caller also run a cross-vendor Codex review on the same diff (`hetero-subagents:codex:gpt-6.2-astra`, or in a T3 Code session a read-only Codex child through `delegate_task`) and merge its findings with yours, because a second model family catches real bugs this one misses.
+When the diff has 30 or more hunks or touches a trust boundary, end the summary with a recommendation that the caller also run a cross-vendor Codex review on the same diff (a read-only Codex child through `delegate_task` in T3 Code, or a `gpt-6.2-astra` thread through `t3 thread start` elsewhere) and merge its findings with yours, because a second model family catches real bugs this one misses.
 
 **Count every hunk before you report anything.** Count the hunks the diff actually has (`git diff HEAD | grep -c '^@@'`, or the same pipe on whichever diff command you ran), and put `hunks read: <read>/<total>` in the summary line. When the two numbers disagree, the sweep missed something, so go back and finish it before writing a single finding. The count is what turns "I read it all" from a claim into a number the reader can check.
 

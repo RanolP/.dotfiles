@@ -155,14 +155,6 @@ let
   claudeUserRulesText =
     (builtins.readFile sharedAgentRules) + "\n" + (builtins.readFile claudeSpecificRules);
   claudeUserRulesLimit = 40000;
-  # The mod's test runtime cannot read files, so this build step is the guard
-  # that agents/*.md still match TYPES in hooks/register.ts.
-  heteroSubagentsMod =
-    pkgs.runCommand "hetero-subagents-mod" { nativeBuildInputs = [ pkgs.python3 ]; }
-      ''
-        python3 ${../../scripts/hetero-agents-check.py} ${./configs/claude/mods/hetero-subagents}
-        cp -r ${./configs/claude/mods/hetero-subagents} $out
-      '';
   claudeUserRules =
     let
       size = builtins.stringLength claudeUserRulesText;
@@ -456,9 +448,6 @@ in
       ".claude/mods/wayseeker".source = ./configs/claude/mods/wayseeker;
       # resources tracks owned processes and cross-session mutexes per session.
       ".claude/mods/resources".source = ./configs/claude/mods/resources;
-      # hetero-subagents runs subagent types through Codex or Antigravity;
-      # its hook starts the bridge as `node <root>/daemon/codex-bridge.mjs`.
-      ".claude/mods/hetero-subagents".source = heteroSubagentsMod;
       # summation-panel: one auto-opened pane of usage, subagents, dotfiles version, and wayseeker state read from disk.
       ".claude/mods/summation-panel".source = ./configs/claude/mods/summation-panel;
       # ask-later: a non-blocking AskUserQuestion; the model queues questions
@@ -527,15 +516,9 @@ in
       # dropped in 2026-09: 0 spawns and 0 humanize skill invocations across
       # 437 recorded sessions, at ~360 tokens of every session's first request.
       ".claude/agents".source = ./configs/claude/agents;
-      # The owner's style rubric as one text for grader and implementer:
-      # code-reviewer reads it at this path, and hetero-subagents copies it into
-      # every Codex implementer's developer instructions. It sits outside
-      # agents/ because every .md there is read as an agent definition.
+      # The owner's style rubric: code-reviewer reads it at this path. It sits
+      # outside agents/ because every .md there is read as an agent definition.
       ".claude/shared/style-rules.md".source = ./configs/claude/shared/style-rules.md;
-      # The agent-agnostic rules alone, without the Claude-only appendix: codex
-      # runs in an isolated CODEX_HOME where ~/.codex/AGENTS.md never loads, so
-      # hetero-subagents copies this into every implementer's instructions.
-      ".claude/shared/agent-rules.md".source = sharedAgentRules;
       # One explicit entry per style, never directory recursion: every file here
       # shows up in the /config picker, and settings.json's "outputStyle" names
       # the one whose body goes resident.

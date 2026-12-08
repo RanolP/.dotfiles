@@ -7,7 +7,7 @@ pops a crash dialog that reads as an app bug. The rule was prose in the
 ui-automation skill; a prose rule aimed at a model is a request, so it is
 mechanized here.
 
-Denied, with the launch handed back as a `! <command>` line for the user:
+Denied, with the launch handed back as a shell code block for the user:
 - `open -a <App>`, `open -b <bundle-id>`, `open <path>.app`
 - executing `<path>.app/Contents/MacOS/<binary>` bare or with flags only; a
   positional, a `+action`, an info flag or `--headless` marks a CLI use and passes
@@ -340,7 +340,7 @@ def main():
                 "`%s` launches a desktop GUI app onto the user's screen; from this "
                 "shell it can abort without WindowServer access and pop a crash dialog "
                 "that reads as an app bug. Hand the launch to the user as a line they "
-                "run in their own prompt:\n\n! %s\n\nVerify the app from here with its "
+                "run themselves:\n\n```sh\n%s\n```\n\nVerify the app from here with its "
                 "type-check and build. A browser for a runtime check runs in an "
                 "`ego-browser` Space, or behind the user's windows with "
                 "`open -gna \"Google Chrome\" --args ...`." % (line, line)),

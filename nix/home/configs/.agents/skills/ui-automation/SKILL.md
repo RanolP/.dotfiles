@@ -148,7 +148,7 @@ Let the UI explain itself: pick the layout the data's real shape and volume call
 
 - **Keep the user's login.** ego lite imports the user's Chrome data at onboarding, and each agent's Space runs on that profile, so a logged-in site needs no login step. Read `references/clearing-state.md` from `ego-browser skill` before clearing cookies or storage, since the profile is the user's.
 - **Drive a running app through `cua-driver`.** Read `get_window_state`, act by `element_token` in the background, and climb to pixels, the page, or `delivery_mode: "foreground"` only when a response's `escalation` names that rung; `bring_to_front` takes the user's focus, so call it at most once, at the step that needs it.
-- **Leave a desktop GUI app's launch to the user.** `gui-launch-guard.py` denies the launch and hands it back as a `! <command>` line; for a reported crash, read the `parentProc` field of `~/Library/Logs/DiagnosticReports/<App>-*.ips` first.
+- **Leave a desktop GUI app's launch to the user.** `gui-launch-guard.py` denies the launch and hands it back as a shell code block; for a reported crash, read the `parentProc` field of `~/Library/Logs/DiagnosticReports/<App>-*.ips` first.
 
 ## Ordering facts
 

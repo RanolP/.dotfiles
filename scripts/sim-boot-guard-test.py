@@ -146,7 +146,7 @@ def main():
     report("no lookup without selector", lookups == [], "lookups=%s" % lookups)
 
     _, text, _ = bash("%s open app --udid %s" % (AD, COLD))
-    report("reason hands back `! <command>`", "! agent-device open app --udid " + COLD in text)
+    report("reason hands back the command block", "```sh\nagent-device open app --udid " + COLD in text)
     _, text, _ = bash(AD + " open app")
     report("reason says to run devices", "agent-device devices" in text)
 

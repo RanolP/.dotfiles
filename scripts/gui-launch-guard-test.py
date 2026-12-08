@@ -3,7 +3,7 @@
 
 The guard denies launching a desktop GUI app from Bash (`open -a`, `open -b`,
 `open <path>.app`, an `.app/Contents/MacOS/` binary, `electron <path>`,
-`electron-forge start`) and hands the launch back as a `! <command>` line. It
+`electron-forge start`) and hands the launch back as a shell code block. It
 passes the sanctioned background launch (`open -g`), every URL and non-.app
 file, `ego-browser`/`agent-device`, a dev-server script, and anything it
 cannot parse.
@@ -132,11 +132,11 @@ def main():
         failures += not ok
         print("%s  %-28s want=%-11s got=%s" % ("ok  " if ok else "FAIL", name, want, got))
 
-    # a deny is only useful when it hands the launch back as a `! <command>` line
+    # a deny is only useful when it hands the launch back as a shell code block
     _, text = run("cd app && npx electron .")
-    ok = "! npx electron ." in text
+    ok = "```sh\nnpx electron .\n```" in text
     failures += not ok
-    print("%s  reason hands back `! npx electron .`" % ("ok  " if ok else "FAIL"))
+    print("%s  reason hands back npx electron . in a code block" % ("ok  " if ok else "FAIL"))
 
     total = len(CASES) + 1
     print("%d/%d passed" % (total - failures, total))

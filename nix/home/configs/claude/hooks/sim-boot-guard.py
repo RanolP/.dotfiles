@@ -353,7 +353,7 @@ PIN = ("Run `agent-device devices`, then pin the physical device (or a simulator
 def cold_reason(line, what):
     return ("`%s` would boot a device: %s. Booting a simulator or emulator lags the user's "
             "machine. Use a physical device instead; if the user truly wants this boot, hand "
-            "it back as a line they run in their own prompt:\n\n! %s\n\n%s"
+            "it back as a code block they run themselves:\n\n```sh\n%s\n```\n\n%s"
             % (line, what, line, PIN))
 
 
@@ -372,7 +372,7 @@ def check_segment(toks):
         return ("`%s` boots a simulator or emulator, which lags the user's machine. Agents "
                 "never boot one. Use a physical device, or one the user already has "
                 "running. %s If the user truly wants a boot, hand it back as a line they "
-                "run in their own prompt:\n\n! %s" % (line, PIN, line))
+                "run themselves:\n\n```sh\n%s\n```" % (line, PIN, line))
     value = selector_value(args)
     if value is None:
         return ("`%s` names no device. `agent-device %s` boots whatever it picks when that "

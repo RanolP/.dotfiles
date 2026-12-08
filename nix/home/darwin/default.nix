@@ -313,6 +313,37 @@ in
     };
   };
 
+  # rhobot (~/syncthing/Projects/rhobot) runs all the time for dogfooding.
+  # Secrets come from the login keychain, so a missing one fails the start
+  # with a hint: run `pnpm start` once in a terminal to store it. The mise
+  # shim picks node from the repo's mise.toml. launchd runs the supervisor,
+  # which runs rhobot from a gated release worktree and switches versions on
+  # `pnpm deploy-self` (blue-green, rollback on failure). Restarted 30s after
+  # a crash.
+  launchd.agents.rhobot = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${config.home.homeDirectory}/.local/share/mise/shims/node"
+        "src/supervisor/main.ts"
+      ];
+      WorkingDirectory = "${config.home.homeDirectory}/syncthing/Projects/rhobot";
+      RunAtLoad = true;
+      KeepAlive = {
+        SuccessfulExit = false;
+      };
+      ThrottleInterval = 30;
+      EnvironmentVariables = {
+        PATH = "${config.home.homeDirectory}/.local/share/mise/shims:${pkgs.git}/bin:/usr/bin:/bin";
+        HOME = config.home.homeDirectory;
+        USER = config.home.username;
+        LOGNAME = config.home.username;
+      };
+      StandardOutPath = "${config.home.homeDirectory}/.local/state/rhobot/launchd.out.log";
+      StandardErrorPath = "${config.home.homeDirectory}/.local/state/rhobot/launchd.err.log";
+    };
+  };
+
   programs.nushell.shellAliases = {
     rebuild = rebuildCmd;
   };

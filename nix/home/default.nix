@@ -320,13 +320,13 @@ in
     ./programs/jira-cli.nix
     ./programs/nushell.nix
     ./programs/starship.nix
+    ./programs/t3code.nix
     ./programs/telemetry.nix
     ./programs/zellij.nix
   ];
 
   home.username = "ranolp";
   home.stateVersion = "24.11";
-    ./programs/t3code.nix
 
   home.packages = with pkgs; [
     age

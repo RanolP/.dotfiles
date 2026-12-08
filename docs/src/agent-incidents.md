@@ -200,6 +200,10 @@ The (ladder) rule did not hold. In a rhobot session the user wrote "올스탑하
 
 The (state) rule made every new directive spend its first tool call on a live remote read, against the harness instruction not to re-derive facts already established. The user proposed: "Check time, if memory become stale, refresh." The rule now re-reads remote state (PR, branch, CI, deploy) before stating or acting on it when the last read is older than 10 minutes or there is none yet; each read notes the time with `date`. The 10-minute threshold is main's default, not the user's number. The user added that they will hint at staleness themselves ("지금은?" and the like), so such a hint makes any read stale. The PR-state incident above stays covered, since a stale or missing read still forces a live query.
 
+## 2026-12-08 -- an API key requested for an MCP server
+
+The `parallel` MCP server did not load in a T3 Code session. Main proposed registering it in T3 Code's MCP list with an `Authorization: Bearer` API key, then opened a `request_secret` card for the key. The user declined the card and said: "API Key는 금지다 시발 하지 말라고 몇번을 말해??? OAuth만 허용한다고". The rule had never been written down, so it is now `(auth)` in `nix/home/configs/.agents/AGENTS.md`: OAuth only, and a server without OAuth is reported, not keyed.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

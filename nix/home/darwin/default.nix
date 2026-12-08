@@ -98,9 +98,7 @@ in
   home.sessionVariables = buildThrottleVars;
   programs.nushell.environmentVariables = buildThrottleVars;
   home.file.".profile".text = lib.mkBefore (
-    lib.concatLines (
-      lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}") buildThrottleVars
-    )
+    lib.concatLines (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}") buildThrottleVars)
   );
 
   # Global Gradle defaults for this 24 GB Mac: cap parallel workers to P-core

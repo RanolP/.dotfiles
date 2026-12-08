@@ -299,8 +299,14 @@ let
     in
     acc
     // {
-      ".claude/skills/${name}" = { source = src; inherit force; };
-      ".agents/skills/${name}" = { source = src; inherit force; };
+      ".claude/skills/${name}" = {
+        source = src;
+        inherit force;
+      };
+      ".agents/skills/${name}" = {
+        source = src;
+        inherit force;
+      };
     }
   ) { } skills;
 in

@@ -204,6 +204,10 @@ The (state) rule made every new directive spend its first tool call on a live re
 
 The `parallel` MCP server did not load in a T3 Code session. Main proposed registering it in T3 Code's MCP list with an `Authorization: Bearer` API key, then opened a `request_secret` card for the key. The user declined the card and said: "API Key는 금지다 시발 하지 말라고 몇번을 말해??? OAuth만 허용한다고". The rule had never been written down, so it is now `(auth)` in `nix/home/configs/.agents/AGENTS.md`: OAuth only, and a server without OAuth is reported, not keyed.
 
+## 2026-12-09 -- one-off functions split out of their only caller
+
+Across work in two app codebases (2026-10 to 11) the user kept inlining helpers that agents had split out of their only caller: "나눈다고 코드 퀄리티가 올라가지 않아 오히려 응집성 떨어지는 게 짜증남". The rule lived only in auto-memory, and the shared rules covered just forwarding wrappers and one-to-four-line fragments, so agents went on extracting single-caller helpers. On 2026-12-09 the user asked: "전체적으로 불필요한 일회용 함수 분할 금지시켜야 할듯". `AGENTS.md` now states it under scope and shape of code, and `style-rules.md` widens "Collapse forwarding layers" to every single-caller function so reviewers report it. Entry points, exports other modules use, and recursion keep their own function.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

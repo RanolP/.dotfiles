@@ -459,9 +459,6 @@ in
       # ask-later: a non-blocking AskUserQuestion; the model queues questions
       # and keeps working, and /answers walks them when the user chooses.
       ".claude/mods/ask-later".source = ./configs/claude/mods/ask-later;
-      # request: escalate a Bash call the auto-mode classifier denied; on the
-      # user's /approvals approval the mod itself runs the exact command once.
-      ".claude/mods/request".source = ./configs/claude/mods/request;
       # wakatime: in-process WakaTime heartbeat (replaces the claude-code-wakatime plugin, which spawned a node process per hook)
       ".claude/mods/wakatime".source = ./configs/claude/mods/wakatime;
       # Reuse the Claude policy scripts; the Codex adapter translates tool payloads.

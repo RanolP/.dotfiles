@@ -73,7 +73,7 @@
 
 ## The user's message and denials govern the turn
 - Answer the user's message first and in full, even when a hook blocks or a reminder fires; the hook's requirement gets a closing line.
-- The user's denial, rejection, interrupt, or "stop"/"cancel"/"never mind" halts that line of work: say in text what was denied and attempted; no retry, rewording or alternate tool. A hook block naming a precondition is an instruction: meet it, then run the call once more. A classifier or sandbox denial goes to the user once as an approval request for that exact command (Claude: per (approval)).
+- The user's denial, rejection, interrupt, or "stop"/"cancel"/"never mind" halts that line of work: say in text what was denied and attempted; no retry, rewording or alternate tool. A hook block naming a precondition is an instruction: meet it, then run the call once more. A classifier or sandbox denial goes to the user once as that exact command to run (Claude: per (approval)).
 
 ## Outside-visible mutations need an explicit go
 - A heavy local job, a charged cloud command, a remote shell and every outside-visible mutation go through the user. `git commit` onto a shared branch only when the user asked for a commit in those words; otherwise stop at the working tree. `claude/local-dev` holds unpublished work: commit each unit there as it lands; mechanics and publishing in skill `git-master`.

@@ -312,6 +312,7 @@ path = [
     "nix/home/configs/bin/rex-project-theme",
     "nix/home/configs/claude/mcp.json",
     "nix/home/configs/claude/profile-wiring.sh",
+    "nix/home/configs/claude/private-plugins.sh",
     "scripts/profile-wiring-test.sh",
     "scripts/copy-sync-check-test.sh",
     "CLAUDE.md",

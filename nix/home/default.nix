@@ -555,6 +555,14 @@ in
     if [ -f "$priv" ]; then
       run sh -c '${pkgs.jq}/bin/jq -s ".[0] * .[1]" "$0" "$1" > "$0.merged" && mv "$0.merged" "$0"' "$out" "$priv"
     fi
+    # Employer-internal Claude Code plugins, declared by pinned commit in the
+    # private overlay and loaded through CLAUDE_CODE_PLUGIN_DIRS (format in
+    # the script's header).
+    if [ -f "$HOME/.claude-personal/plugins.private.json" ]; then
+      run env PATH="${pkgs.git}/bin:${pkgs.gh}/bin:${pkgs.jq}/bin:/usr/bin:/bin" \
+        sh ${./configs/claude/private-plugins.sh} \
+        "$HOME/.claude-personal/plugins.private.json" "$out"
+    fi
     # Same public-repo rationale for patches that can't be expressed as settings
     # keys: this repo stays generic and the host-private script names the
     # internal plugins it touches. Optional -- absent on hosts that need none.

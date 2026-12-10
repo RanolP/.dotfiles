@@ -568,12 +568,15 @@ test('regression: prompt load uses the 0.8 per-core threshold; renice sets 15 ab
   expect(shared.calls).toContainEqual(['renice', '15', '-p', '101'])
 })
 
-test('regression: a level-2 pressure note reaches a session once per change, not on every tool call', async () => {
+test('regression: level-2 pressure is normal on this Mac and posts no note', async () => {
+  expect(pressureNotes(2, 1, 8, [])).toEqual([])
+})
+test('regression: a critical pressure note reaches a session once per change, not on every tool call', async () => {
   const io = ioFor(world(), 'pressure-dedupe')
-  expect((await loadNotices(io, undefined, [], 2, 'pressure-dedupe'))[0]).toBe('memory pressure level 2 (1 is normal).')
-  expect(await loadNotices(io, undefined, [], 2, 'pressure-dedupe')).toEqual([])
+  expect((await loadNotices(io, undefined, [], 4, 'pressure-dedupe'))[0]).toBe('memory pressure level 4 (critical).')
+  expect(await loadNotices(io, undefined, [], 4, 'pressure-dedupe')).toEqual([])
   expect(await loadNotices(io, undefined, [], 1, 'pressure-dedupe')).toEqual([])
-  expect((await loadNotices(io, undefined, [], 2, 'pressure-dedupe'))[0]).toBe('memory pressure level 2 (1 is normal).')
+  expect((await loadNotices(io, undefined, [], 4, 'pressure-dedupe'))[0]).toBe('memory pressure level 4 (critical).')
 })
 
 test('regression: a server already covered by an owned port is not duplicated as a process', async () => {

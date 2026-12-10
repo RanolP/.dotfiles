@@ -42,7 +42,7 @@ const candidateLines = (owned: OwnedResource[]) => candidates(owned)
 
 export const pressureNotes = (level: number, one: number, cores: number, owned: OwnedResource[]) => {
   const notes: string[] = []
-  if (level !== 1) notes.push(`memory pressure level ${level} (1 is normal).`)
+  if (level >= CRITICAL_PRESSURE) notes.push(`memory pressure level ${level} (critical).`)
   if (one > cores) notes.push(`load ${one.toFixed(1)} > ${cores} cores.`)
   if (!notes.length) return notes
   const lines = candidateLines(owned)
@@ -122,7 +122,7 @@ export const guardPressure = (command: string, owned: OwnedResource[], level: nu
   return `memory pressure is critical (level ${level}); new Bash commands are blocked to prevent a system reset.\n${tail}`
 }
 
-// The pressure situation a session was last told about. A note repeated on every tool call while level 2
+// The pressure situation a session was last told about. A note repeated on every tool call while pressure
 // persists fills the context and keeps the model re-handling a settled alert, so a session hears it once
 // per change: pressure level, load over cores, or the set of heavy processes it owns.
 const lastPressure = new Map<string, string>()

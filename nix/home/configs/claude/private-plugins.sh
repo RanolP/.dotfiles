@@ -16,7 +16,8 @@
 #     }
 #   }
 # A pinned rev is fetched once into ~/.local/share/claude-plugins/<name>/<rev>
-# with the user's gh credentials. A failed fetch warns and leaves that plugin
+# (suffixed "+drop-<events>", so editing dropHooks refetches) with the
+# user's gh credentials. A failed fetch warns and leaves that plugin
 # out of this generation instead of aborting the activation.
 set -eu
 
@@ -37,7 +38,8 @@ for name in $(jq -r 'keys[]' "$decl"); do
     continue
   fi
 
-  dest="$root/$name/$rev"
+  drop=$(jq -c --arg n "$name" '.[$n].dropHooks // [] | sort' "$decl")
+  dest="$root/$name/$rev$(jq -rn --argjson d "$drop" '"+drop-" + ($d | join(","))')"
   if [ ! -d "$dest" ]; then
     tmp=$(mktemp -d)
     if git -C "$tmp" init -q \
@@ -47,7 +49,7 @@ for name in $(jq -r 'keys[]' "$decl"); do
       && [ -d "$tmp/$path/.claude-plugin" ]; then
       hooks="$tmp/$path/hooks/hooks.json"
       if [ -f "$hooks" ]; then
-        jq --argjson drop "$(jq -c --arg n "$name" '.[$n].dropHooks // []' "$decl")" \
+        jq --argjson drop "$drop" \
           '.hooks |= with_entries(select(.key as $k | $drop | index($k) | not))' \
           "$hooks" > "$hooks.new" && mv "$hooks.new" "$hooks"
       fi

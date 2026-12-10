@@ -21,7 +21,7 @@ Home Manager generates a writable settings file from the repository config durin
 
 The shared skill list in `nix/home/default.nix` links local skills into both Claude Code and Codex. It also fetches pinned skill sources for Anthropic, Notion, and TypeSafe, plus a Supermemory search skill.
 
-Employer-internal Claude Code plugins are declared in the private overlay file `~/.claude-personal/plugins.private.json`, one entry per plugin: `{"<name>": {"repo": "<owner>/<repo>", "rev": "<40-hex commit>", "path": "<dir in repo>", "dropHooks": ["<event>", ...]}}`. During activation `nix/home/configs/claude/private-plugins.sh` fetches each pinned commit through `gh auth git-credential` into `~/.local/share/claude-plugins/<name>/<rev>`, strips the listed hook events, prunes other revisions, and appends the directories to `env.CLAUDE_CODE_PLUGIN_DIRS` in the generated settings. Upgrading a plugin means changing its `rev` and running the rebuild.
+Employer-internal Claude Code plugins are declared in the private overlay file `~/.claude-personal/plugins.private.json`, one entry per plugin: `{"<name>": {"repo": "<owner>/<repo>", "rev": "<40-hex commit>", "path": "<dir in repo>", "dropHooks": ["<event>", ...]}}`. During activation `nix/home/configs/claude/private-plugins.sh` fetches each pinned commit through `gh auth git-credential` into `~/.local/share/claude-plugins/<name>/<rev>+drop-<events>`, strips the listed hook events, prunes other revisions, and appends the directories to `env.CLAUDE_CODE_PLUGIN_DIRS` in the generated settings. Upgrading a plugin means changing its `rev` and running the rebuild.
 
 ## Local Plugins
 

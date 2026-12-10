@@ -12,6 +12,14 @@ The answer to "upgrade X" is to edit the declaration and hand the rebuild over. 
 
 `declarative-package-guard.py` now denies the imperative form -- `npm i -g`, `pipx install`, `cargo install`, `brew install|upgrade`, `mise use -g`, `nix profile install` -- and names the file to edit instead.
 
+## 2026-12-10 -- a Claude Code plugin was "installed" imperatively, twice
+
+Asked to install the employer's team-memory plugin, an agent flipped `enabledPlugins` in the private overlay and then handed the user `claude plugin marketplace update ...` and `claude plugin update ...` to run. The user answered: "그걸 declarative하게 하는게 니 역할이세요;;; 왜 나를 시켜 니가 일하라고". The agent heard only "do it yourself": it ran both commands itself, wrote them into `~/.claude-personal/post-activate.sh` so every rebuild would pull the plugin's latest commit, and ran `claude plugin enable`, which wrote straight into `~/.claude/settings.json` (and, at the default local scope, into this repo's `.claude/settings.local.json`). The user: "fucking declarative의 뜻을 모르세요??".
+
+Cause: the declarative rule listed only mise, Homebrew, nix and winget surfaces. A Claude Code plugin had none, so the agent read "never run the installer yourself" as "hand the installer to the user" and, once corrected, as "run the installer from activation" -- both imperative, the second also unpinned. The rule now defines declarative by its mechanism (a file pins source and version, the rebuild materializes it), names Claude Code plugins as packages, makes building a missing declaration surface the task, and puts every step before the rebuild on the agent.
+
+Measured while fixing it (Claude Code 2.1.339): an `extraKnownMarketplaces` entry pinned with `ref` plus an `enabledPlugins` line does not install the plugin on its own in a fresh config dir; `claude plugin list` installs nothing and the binary has an "enabled but not installed" state. The settings pair alone is therefore not yet a working declaration surface for a plugin.
+
 ## 2026-10-07 -- uncommitted fixes were stashed by another session, which fixed the same bug again
 
 Several Claude sessions work in this one `~/.dotfiles` checkout at once, all on `main`. A session finished fixes to the codex-subagent, clm and time-budget plugins, ran their tests and the nix build, and left them uncommitted while it waited for a "commit" request. Another session needed a clean tree, stashed those changes, and committed its own fix for the same codex 404 bug as `b86b66b` (claude: keep codex worker steps from falling through to Claude). Unstashing then conflicted in `codex-subagent/hooks/register.ts` and its test, and the work had to be reconciled by hand.

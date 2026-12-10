@@ -45,6 +45,8 @@ macOS adds `pinentry_mac`, `pinentry-tty`, `xcodes`, `docker-compose`, `gmp`, an
 
 The activation script assigns the bottom-left Dock hot corner to Lock Screen, maps F18 to the Korean input toggle, disables Spotlight's Cmd+Space shortcut, and maps Cmd+Shift+S to the screenshot toolbar. It also disables the macOS 26 SwiftUI glass effect.
 
+The activation script also sets Spotlight's privacy list (`Exclusions` in `/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist`) to exactly `spotlightExclusions` in `nix/darwin/default.nix`, and restarts `mds` when the list changed. The list holds app data directories under `~/Library/Application Support` that apps rewrite every few minutes. A 15-minute sample of changed files on 2026-12-10 picked them: Firefox profiles, T3 Code, Notion, Figma, VS Code and Slack. Hidden dot-directories (`.git`, `.codex`, `.local`) and `~/Library/Caches` were busier but Spotlight already skips them, so they need no entry. An entry added through System Settings is overwritten on the next rebuild; the activation prints the old list so it can be copied into `spotlightExclusions`.
+
 ## Services
 
 macOS enables Syncthing and Espanso through Home Manager. Espanso's signed 2.3.0 app is downloaded and copied during activation; its match packages are declared in `nix/home/darwin/default.nix`.

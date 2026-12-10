@@ -13,6 +13,19 @@ let
       "tailscale-app" # tailnet VPN
     ];
   };
+
+  # Spotlight privacy list (System Settings > Spotlight > Search Privacy), set
+  # to exactly this list at activation. Directories that apps rewrite every few
+  # minutes and nobody searches; hidden dot-dirs and ~/Library/Caches are
+  # already skipped by Spotlight and need no entry.
+  spotlightExclusions = map (p: "/Users/ranolp/Library/Application Support/${p}") [
+    "Firefox"
+    "t3code-v2"
+    "Notion"
+    "Figma"
+    "Code"
+    "Slack"
+  ];
 in
 {
   # Touch ID for sudo
@@ -204,6 +217,24 @@ in
         plistlib.dump(p, f)
     EOF
         /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
+        # Spotlight privacy list: replace Exclusions with spotlightExclusions and
+        # restart mds only when it changed; the previous list is printed so a
+        # GUI-added entry is never dropped silently.
+        python3 - '${builtins.toJSON spotlightExclusions}' <<'EOF'
+    import json, plistlib, subprocess, sys
+    path = '/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist'
+    want = json.loads(sys.argv[1])
+    with open(path, 'rb') as f:
+        p = plistlib.load(f)
+    old = p.get('Exclusions', [])
+    if old != want:
+        print(f'spotlight exclusions: {old} -> {want}')
+        p['Exclusions'] = want
+        with open(path, 'wb') as f:
+            plistlib.dump(p, f, fmt=plistlib.FMT_BINARY)
+        subprocess.run(['launchctl', 'kickstart', '-k', 'system/com.apple.metadata.mds'], check=False)
+    EOF
   '';
 
   # Nix settings

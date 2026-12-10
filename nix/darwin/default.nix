@@ -225,8 +225,12 @@ in
     import json, plistlib, subprocess, sys
     path = '/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist'
     want = json.loads(sys.argv[1])
-    with open(path, 'rb') as f:
-        p = plistlib.load(f)
+    try:
+        with open(path, 'rb') as f:
+            p = plistlib.load(f)
+    except PermissionError:
+        print('spotlight exclusions: skipped; grant Full Disk Access to the terminal running darwin-rebuild, then rebuild again')
+        sys.exit(0)
     old = p.get('Exclusions', [])
     if old != want:
         print(f'spotlight exclusions: {old} -> {want}')

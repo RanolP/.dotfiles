@@ -37,6 +37,12 @@ let
   # download, no build), then mount + ditto the notarized app into place at
   # activation (see home.activation.espanso below) -- exactly what the cask
   # does, preserving the developer signature. Bump `version`/`hash` together.
+  # One Executor server holds and refreshes every upstream MCP OAuth login, so
+  # parallel Claude sessions stop racing one shared keychain token (rotating
+  # refresh tokens revoke the grant when two sessions refresh at once).
+  executor = import ./packages/executor.nix { inherit pkgs; };
+  executorState = "${config.home.homeDirectory}/.local/state/executor";
+
   espansoApp = "${config.home.homeDirectory}/Applications/Espanso.app";
   espansoDmg = pkgs.stdenvNoCC.mkDerivation {
     pname = "espanso-dmg";
@@ -116,6 +122,7 @@ in
     pinentry-tty
 
     (import ./packages/xcodes.nix { inherit pkgs; })
+    executor
 
     docker-compose
 
@@ -202,6 +209,69 @@ in
       fi
       SHELL=/bin/zsh exec "$HOME/.local/share/mise/shims/claude" "$@"
     '';
+  };
+
+  # The `executor` entry in configs/claude/mcp.json names this path as its
+  # headersHelper (absolute: Claude Code runs it without a shell expansion
+  # guarantee).
+  home.file.".local/libexec/executor-mcp-headers" = {
+    source = ../configs/executor/mcp-headers.sh;
+    executable = true;
+  };
+
+  # The local Executor server (http://127.0.0.1:4312, data in
+  # ~/.executor/v2/cli). `serve --service` registers in server.json, which every
+  # `executor` CLI call and the headersHelper read, so they attach to this
+  # process instead of starting their own. If a server already holds the data
+  # directory it exits 0, and SuccessfulExit=false then leaves that one be.
+  launchd.agents.executor = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${executor}/bin/executor"
+        "serve"
+        "--service"
+      ];
+      RunAtLoad = true;
+      KeepAlive = {
+        SuccessfulExit = false;
+      };
+      ThrottleInterval = 10;
+      EnvironmentVariables = {
+        HOME = config.home.homeDirectory;
+        USER = config.home.username;
+        LOGNAME = config.home.username;
+      };
+      StandardOutPath = "${executorState}/launchd.out.log";
+      StandardErrorPath = "${executorState}/launchd.err.log";
+    };
+  };
+
+  # Makes the server's apps match configs/executor/apps.json plus the private
+  # ~/.claude-personal/executor-apps.json (employer-internal servers). The
+  # declaration's store path is in this plist, so a rebuild that changes it
+  # reloads the agent and RunAtLoad applies it; it also runs once per login.
+  # Idempotent: present apps are skipped, a source app redeploys only when its
+  # files changed. Status and response bodies go to apply.log.
+  launchd.agents.executor-apply = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${pkgs.python3}/bin/python3"
+        "${../configs/executor/apply.py}"
+        "${executor}/bin/executor"
+        "${../configs/executor}/apps.json"
+        "${config.home.homeDirectory}/.claude-personal/executor-apps.json"
+      ];
+      RunAtLoad = true;
+      EnvironmentVariables = {
+        HOME = config.home.homeDirectory;
+        USER = config.home.username;
+        LOGNAME = config.home.username;
+      };
+      StandardOutPath = "${executorState}/apply.log";
+      StandardErrorPath = "${executorState}/apply.log";
+    };
   };
 
   services.syncthing.enable = true;

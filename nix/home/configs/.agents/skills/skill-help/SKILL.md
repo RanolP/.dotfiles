@@ -26,7 +26,7 @@ Read the candidates' `SKILL.md` before answering, so the pointer rests on the sk
 | Expert terms for what is being built | `reframe` | `sharpen` rewrites the task prompt itself |
 | A bug or slowdown | `diagnose` | `tdd` when the fix goes test-first |
 | Restructure without changing behavior | `refactor` | `remove-dead-code` is its subtraction step |
-| Commit and push finished work | `ship` | `git-master` for branching, rebasing, history |
+| Commit and push finished work | `git-master` | `github-master` for PRs, reviews and CI |
 | Stop now, continue later | `pause-resume` | `want-exit` closes the session out for good |
 | What happened while away | `ketchup` | `pause-resume` rebuilds older work from the record |
 | A picture that explains | `visual-explainer` | `website-explainer` builds a slide site; `teardown` draws physical objects |

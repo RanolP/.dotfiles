@@ -12,6 +12,12 @@ The answer to "upgrade X" is to edit the declaration and hand the rebuild over. 
 
 `declarative-package-guard.py` now denies the imperative form -- `npm i -g`, `pipx install`, `cargo install`, `brew install|upgrade`, `mise use -g`, `nix profile install` -- and names the file to edit instead.
 
+## 2026-12-11 -- a dotfiles-only skill was deployed globally, and global skills kept pointing at it
+
+The `ship` skill (now `authorized-push`) was added on 2026-09-22 in `0ba4274` under `nix/home/configs/.agents/skills/ship/`, so home-manager deployed it into every project, although its body is this repository's publish sequence: commit each unit onto local `main`, no branches, `leak-guard.py`, the dotfiles incident log. While it was global, `want-exit` (`68eab39`, 2026-10-02) told agents to "offer the `ship` skill", and `skill-help` (`790b5bc`, 2026-11-26) routed "Commit and push finished work" to it. `ead5b55` (2026-12-07) moved the skill to `.claude/skills/` and left both references behind, so outside this repo they pointed at nothing, or at Claude Code's built-in `/ship`, which opens a PR. The user, on finding out: "원래 전역이었던 게 중대한 실수인데".
+
+Cause: no rule said where a skill goes, so the default deploy path (`nix/home/configs/.agents/skills/`) won for a skill that only makes sense here, and the move had no step that searched for references. `AGENTS.md` now places a repo-assuming skill in `.claude/skills/`, limits global skills to naming global skills, and requires an `rg` over the global tree before a skill is added or moved. Both stale references now point at `git-master`.
+
 ## 2026-12-10 -- a Claude Code plugin was "installed" imperatively, twice
 
 Asked to install the employer's team-memory plugin, an agent flipped `enabledPlugins` in the private overlay and then handed the user `claude plugin marketplace update ...` and `claude plugin update ...` to run. The user answered: "그걸 declarative하게 하는게 니 역할이세요;;; 왜 나를 시켜 니가 일하라고". The agent heard only "do it yourself": it ran both commands itself, wrote them into `~/.claude-personal/post-activate.sh` so every rebuild would pull the plugin's latest commit, and ran `claude plugin enable`, which wrote straight into `~/.claude/settings.json` (and, at the default local scope, into this repo's `.claude/settings.local.json`). The user: "fucking declarative의 뜻을 모르세요??".

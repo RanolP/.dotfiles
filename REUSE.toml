@@ -134,8 +134,8 @@ SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = [
     "nix/home/configs/.agents/skills/git-master/SKILL.md",
-    ".claude/skills/ship/SKILL.md",
-    ".agents/skills/ship",
+    ".claude/skills/authorized-push/SKILL.md",
+    ".agents/skills/authorized-push",
     "nix/home/configs/.agents/skills/github-master/SKILL.md",
     "nix/home/configs/.agents/skills/jira-master/SKILL.md",
     "nix/home/configs/.agents/skills/slack-messaging/SKILL.md",

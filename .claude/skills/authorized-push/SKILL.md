@@ -1,9 +1,9 @@
 ---
-name: ship
+name: authorized-push
 description: Run the whole publish sequence for finished work in one pass -- stage explicit paths, prove the diff carries no secret and no private identifier, commit, then push when every check came back clean. Use when work is ready to commit, when the user says commit, push, ship, or asks whether pushing is safe, and before any git commit or git push in a public repository.
 ---
 
-# ship
+# authorized-push
 
 One pass takes finished work from the working tree to the remote. A clean safety check and a fast-forward position together authorise the push, so the user reads one report of finished work instead of answering a step-by-step conversation. A check that fails, or a remote that moved, is what turns the last step into a question.
 

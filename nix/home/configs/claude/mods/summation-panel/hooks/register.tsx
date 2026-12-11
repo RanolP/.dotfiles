@@ -99,7 +99,7 @@ async function refreshFiles($: EngineInterface): Promise<void> {
   let session: string, home: string
   try {
     session = await $.session.id()
-    home = (await $.env.get('HOME')) ?? '~'
+    home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? '~'
   } catch (error) {
     await log($, 'session.id or env.get HOME for state files', error)
     return

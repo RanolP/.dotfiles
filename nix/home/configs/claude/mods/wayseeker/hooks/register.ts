@@ -16,7 +16,7 @@ const nextAddressKey = (key: string) => `next-address:${key}`
 
 // One JSON file per session under ~/.claude-work/plans, so the ledger never grows the plugin-wide 4 MiB store.
 async function statePath($: EngineInterface, session: string): Promise<string> {
-  return `${(await $.env.get('HOME')) ?? '.'}/.claude-work/plans/wayseeker-${session}.json`
+  return `${(await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? '.'}/.claude-work/plans/wayseeker-${session}.json`
 }
 async function readState($: EngineInterface, session: string): Promise<Record<string, unknown>> {
   const path = await statePath($, session)

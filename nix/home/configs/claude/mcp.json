@@ -1,24 +1,13 @@
 {
   "mcpServers": {
-    "atlassian": {
+    "executor": {
       "type": "http",
-      "url": "https://mcp.atlassian.com/v2/mcp"
+      "url": "http://127.0.0.1:4312/mcp?tool_mode=all-tools",
+      "headersHelper": "/Users/ranolp/.local/libexec/executor-mcp-headers"
     },
     "figma": {
       "type": "http",
       "url": "https://mcp.figma.com/mcp"
-    },
-    "sentry": {
-      "type": "http",
-      "url": "https://mcp.sentry.dev/mcp"
-    },
-    "parallel": {
-      "type": "http",
-      "url": "https://mcp.parallel.ai/mcp?login"
-    },
-    "sosumi": {
-      "type": "http",
-      "url": "https://sosumi.ai/mcp"
     },
     "cua-driver": {
       "type": "stdio",

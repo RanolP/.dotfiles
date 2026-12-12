@@ -319,6 +319,8 @@ path = [
     "nix/home/configs/executor/apps/parallel/package.json",
     "xpkg/configs/executor/install.nu",
     "xpkg/configs/executor/mcp-headers.nu",
+    "xpkg/configs/executor/mcp-stdio.nu",
+    "nix/home/configs/executor/mcp-stdio.sh",
     "nix/home/configs/claude/profile-wiring.sh",
     "nix/home/configs/claude/private-plugins.sh",
     "scripts/profile-wiring-test.sh",

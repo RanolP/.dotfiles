@@ -220,6 +220,13 @@ in
     executable = true;
   };
 
+  # The stdio command Codex, opencode and pi name for their `executor` MCP
+  # server (configs/codex/config.toml, opencode/opencode.jsonc, pi/mcp.json).
+  home.file.".local/libexec/executor-mcp-stdio" = {
+    source = ../configs/executor/mcp-stdio.sh;
+    executable = true;
+  };
+
   # The local Executor server (http://127.0.0.1:4312, data in
   # ~/.executor/v2/cli). `serve --service` registers in server.json, which every
   # `executor` CLI call and the headersHelper read, so they attach to this

@@ -3,6 +3,7 @@
     { "name": "atlassian", "mcp": "https://mcp.atlassian.com/v2/mcp" },
     { "name": "sentry", "mcp": "https://mcp.sentry.dev/mcp" },
     { "name": "sosumi", "mcp": "https://sosumi.ai/mcp" },
+    { "name": "fastmail", "mcp": "https://api.fastmail.com/mcp" },
     { "name": "parallel", "source": "apps/parallel" }
   ]
 }

@@ -8,8 +8,9 @@
 # - executor.headersHelper names a macOS path; it becomes the absolute nu.exe
 #   running xpkg/configs/executor/mcp-headers.nu (Claude Code runs the helper
 #   through cmd.exe, so nothing relies on PATH or a Unix shell).
-# - atlassian, sentry, parallel and sosumi moved behind the executor entry; the
-#   merge never deletes, so exactly those four names are removed.
+# - atlassian, sentry, parallel and sosumi moved behind the executor entry, and
+#   rea loads only inside the reverse-engineer agent (its own mcpServers); the
+#   merge never deletes, so exactly those five names are removed.
 def main [
     --target: path  # the file to merge into; defaults to ~/.claude.json
 ] {
@@ -23,7 +24,7 @@ def main [
         open --raw $'($home)/.dotfiles/nix/home/configs/claude/mcp.json' | from json | get mcpServers
         | update executor.headersHelper $helper
     )
-    let retired = [atlassian sentry parallel sosumi]
+    let retired = [atlassian sentry parallel sosumi rea]
 
     if not ($target | path exists) {
         error make --unspanned { msg: $'($target) is missing; start Claude Code once to create it' }
@@ -36,7 +37,7 @@ def main [
     let current = ($state | get -o mcpServers | default {})
     let gone = ($retired | where {|n| $n in ($current | columns) })
     if ($gone | is-not-empty) {
-        print $"     (ansi blue)Remove(ansi reset) mcpServers \(($gone | str join ', ')\), now reached through executor"
+        print $"     (ansi blue)Remove(ansi reset) mcpServers \(($gone | str join ', ')\), retired from the user scope"
     }
     if not ($backup | path exists) { cp $target $backup }
     let merged = ($state | upsert mcpServers ($current | reject --optional ...$retired | merge $declared))

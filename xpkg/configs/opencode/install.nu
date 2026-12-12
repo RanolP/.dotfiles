@@ -10,7 +10,12 @@ let nix = $'($home)/.dotfiles/nix/home/configs'
 do -i { mkdir $'($home)/.config/opencode' }
 
 print $"     (ansi blue)Copy(ansi reset) opencode.jsonc"
-cp --force $'($nix)/opencode/opencode.jsonc' $'($home)/.config/opencode/opencode.jsonc'
+# The shared file names the macOS stdio wrapper; Windows runs the nu script.
+let nu_exe = ($nu.current-exe | str replace --all '\' '/')
+let script = $'($home | str replace --all '\' '/')/.dotfiles/xpkg/configs/executor/mcp-stdio.nu'
+open --raw $'($nix)/opencode/opencode.jsonc'
+    | str replace '["/Users/ranolp/.local/libexec/executor-mcp-stdio"]' $'["($nu_exe)", "($script)"]'
+    | save -f $'($home)/.config/opencode/opencode.jsonc'
 
 # opencode scans ~/.agents/skills and ~/.claude/skills for SKILL.md. The
 # Claude installer fills ~/.claude/skills; this fills ~/.agents/skills the

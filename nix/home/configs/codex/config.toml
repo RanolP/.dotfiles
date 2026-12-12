@@ -129,8 +129,11 @@ trusted_hash = "sha256:112dc6851ce7a42e08f21563e6394cfc7fc45a9b2df44d53b642a30d5
 [plugins."github@openai-curated"]
 enabled = true
 
-[mcp_servers.atlassian]
-url = "https://mcp.atlassian.com/v2/mcp"
+[mcp_servers.executor]
+# Stdio into the local Executor gateway, which holds every upstream MCP login
+# (atlassian, sentry, parallel, sosumi, fastmail). xpkg/configs/codex/install.nu
+# swaps the command for the Windows nu script.
+command = "/Users/ranolp/.local/libexec/executor-mcp-stdio"
 
 [mcp_servers.figma]
 url = "https://mcp.figma.com/mcp"

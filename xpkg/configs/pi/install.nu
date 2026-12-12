@@ -66,6 +66,11 @@ $live | merge (open $'($nix)/pi/settings.json') | to json --indent 2 | save -f $
 print $"     (ansi blue)Merge(ansi reset) mcp.json"
 let mcp_path = $'($agent)/mcp.json'
 let mcp_live = if ($mcp_path | path exists) { open $mcp_path } else { {} }
-let mcp_repo = (open $'($nix)/pi/mcp.json')
+# The shared file names the macOS stdio wrapper; Windows runs the nu script.
+let mcp_repo = (open $'($nix)/pi/mcp.json'
+    | update mcpServers.executor {
+        command: ($nu.current-exe | str replace --all '\' '/')
+        args: [$'($home | str replace --all '\' '/')/.dotfiles/xpkg/configs/executor/mcp-stdio.nu']
+    })
 let servers = ($mcp_live | get -o mcpServers | default {}) | merge ($mcp_repo.mcpServers)
 $mcp_live | merge $mcp_repo | upsert mcpServers $servers | to json --indent 2 | save -f $mcp_path

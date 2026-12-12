@@ -42,13 +42,17 @@ let home_fwd = ($home | str replace --all '\' '/')
 mut out = (open $'($nix)/codex/config.toml' --raw
     | str replace --all '@codexConfig@' $'($home_fwd)/.codex/config.toml'
     | str replace --all '@dotfilesConfig@' $'($home_fwd)/.dotfiles/.codex/config.toml'
-    | str replace --all 'python3 ' 'python ')
+    | str replace --all 'python3 ' 'python '
+    | str replace --all 'command = "/Users/ranolp/.local/libexec/executor-mcp-stdio"' $'command = "($nu.current-exe | str replace --all '\' '/')"(char nl)args = ["($home_fwd)/.dotfiles/xpkg/configs/executor/mcp-stdio.nu"]')
 if ($localTrust | path exists) {
+    # Live servers the repo retired (atlassian moved behind executor) are
+    # dropped, or the preserved block would keep them registered.
+    let retired = ['atlassian']
     mut keep = false
     mut kept = []
     for line in (open $localTrust --raw | lines) {
         if ($line | str starts-with '[') {
-            $keep = (($line | str starts-with '[projects.') or ($line | str starts-with '[mcp_servers.'))
+            $keep = (($line | str starts-with '[projects.') or (($line | str starts-with '[mcp_servers.') and not ($retired | any {|n| ($line | str starts-with $'[mcp_servers.($n)]') or ($line | str starts-with $'[mcp_servers.($n).') or ($line | str starts-with $'[mcp_servers."($n)"') })))
         }
         if $keep {
             $kept = ($kept | append $line)

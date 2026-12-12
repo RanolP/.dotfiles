@@ -615,7 +615,7 @@ in
     if [ -f "$localTrust" ]; then
       {
         echo ""
-        ${pkgs.gawk}/bin/awk '/^\[/ { keep = ($0 ~ /^\[projects\./ || $0 ~ /^\[mcp_servers\./) } keep' "$localTrust"
+        ${pkgs.gawk}/bin/awk '/^\[/ { keep = ($0 ~ /^\[projects\./ || ($0 ~ /^\[mcp_servers\./ && $0 !~ /^\[mcp_servers\."?atlassian("|\]|\.)/)) } keep' "$localTrust"
       } >> "$out"
     fi
   '';

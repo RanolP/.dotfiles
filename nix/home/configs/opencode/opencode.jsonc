@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
+    "executor": {
+      "type": "local",
+      "command": ["/Users/ranolp/.local/libexec/executor-mcp-stdio"],
+      "enabled": true
+    },
     "rea": {
       "type": "local",
       "command": ["rea", "mcp"],

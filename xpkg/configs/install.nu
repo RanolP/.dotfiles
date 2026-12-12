@@ -27,6 +27,7 @@ def system-units [configs: path] {
         {name: audio, script: $'($configs)/audio/install.nu'}
         {name: littlebigmouse, script: $'($configs)/littlebigmouse/install.nu'}
         {name: bin, script: $'($configs)/bin/install.nu'}
+        {name: t3, script: $'($configs)/t3/install.nu'}
     ]
 }
 

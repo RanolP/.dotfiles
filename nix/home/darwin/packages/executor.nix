@@ -5,7 +5,8 @@
 # the launcher's own pin: `runtimes.darwin-arm64` in executor@<version>'s
 # package.json. Bump `version` and `sha256` together, and with them the
 # `apps` version in configs/executor/apps/*/package.json (`executor apps
-# framework` prints it).
+# framework` prints it). Windows pins the same release as "http:executor" in
+# xpkg/configs/mise/config.toml; bump that one too.
 pkgs.stdenvNoCC.mkDerivation rec {
   pname = "executor";
   version = "2.0.0-beta.87";

@@ -47,6 +47,7 @@ def tool-units [configs: path] {
         {name: sandollcloud, script: $'($configs)/sandollcloud/install.nu', when: $windows}
         {name: vscode, script: $'($configs)/vscode/install.nu', when: (installed code)}
         {name: claude, script: $'($configs)/claude/install.nu', when: (installed claude)}
+        {name: executor, script: $'($configs)/executor/install.nu', when: ($windows and (installed executor))}
         {name: codex, script: $'($configs)/codex/install.nu', when: (installed codex)}
         {name: pi, script: $'($configs)/pi/install.nu', when: (installed pi)}
         {name: opencode, script: $'($configs)/opencode/install.nu', when: (installed opencode)}

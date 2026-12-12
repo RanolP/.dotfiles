@@ -50,7 +50,7 @@ def server():
         except (OSError, ValueError, KeyError, urllib.error.URLError) as e:
             last = f"{type(e).__name__}: {e}"
         time.sleep(2)
-    sys.exit(f"executor server not ready after {WAIT_SECONDS}s ({last}); see ~/.local/state/executor/launchd.err.log")
+    sys.exit(f"executor server not ready after {WAIT_SECONDS}s ({last}); is the executor server running? (macOS: ~/.local/state/executor/launchd.err.log)")
 
 
 def cli(binary, url, password, *args):

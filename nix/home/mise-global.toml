@@ -47,6 +47,14 @@ codex = "0.174.0"
 "npm:@informalsystems/quint" = "0.35.0"
 "pipx:reuse" = "6.3.0"
 "pipx:google-colab-cli" = "0.8.1"
+# Executor, the local MCP gateway: launchd.agents.executor in
+# nix/home/darwin/default.nix (through the mise shim) and the executor unit in
+# xpkg/configs/executor/install.nu. Each checksum is the sha256 of that
+# platform's release tarball (on macOS the npm launcher's own
+# runtimes.darwin-arm64 pin). Bump the apps version in
+# nix/home/configs/executor/apps/*/package.json with it (`executor apps
+# framework` prints it). No host runs it on Linux.
+"http:executor" = { version = "2.0.0-beta.87", bin_path = "package", os = ["macos", "windows"], platforms = { macos-arm64 = { url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor@{{version}}/executor-{{version}}-darwin-arm64.tgz", checksum = "sha256:0a42e606a30dd0de6c558d10292302273b4c912dd97e48b9e4451c590ed6747e" }, windows-x64 = { url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor@{{version}}/executor-{{version}}-win32-x64.tgz", checksum = "sha256:2911d8940f89a1a0be147bf888a886435c0c13e0d123ffe98aebb23ecd91e910" } } }
 "github:namespacelabs/foundation" = { version = "0.0.604", bin = "nsc", platforms = { macos-arm64 = { asset_pattern = "nsc_*_darwin_arm64.tar.gz" }, macos-x64 = { asset_pattern = "nsc_*_darwin_amd64.tar.gz" }, linux-arm64 = { asset_pattern = "nsc_*_linux_arm64.tar.gz" }, linux-x64 = { asset_pattern = "nsc_*_linux_amd64.tar.gz" }, windows-arm64 = { asset_pattern = "nsc_*_windows_arm64.zip" }, windows-x64 = { asset_pattern = "nsc_*_windows_amd64.zip" } } }
 # No Windows build upstream; `os` keeps `mise install` on Windows from failing on it.
 "github:lightpanda-io/browser" = { version = "1.0.7", bin = "lightpanda", os = ["linux", "macos"], platforms = { macos-arm64 = { asset_pattern = "lightpanda-aarch64-macos" }, macos-x64 = { asset_pattern = "lightpanda-x86_64-macos" }, linux-arm64 = { asset_pattern = "lightpanda-aarch64-linux" }, linux-x64 = { asset_pattern = "lightpanda-x86_64-linux" } } }

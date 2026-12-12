@@ -21,10 +21,6 @@ claude = { bin = "claude", platforms = """
 bin = "claude.exe"
 url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{{ version }}/win32-x64/claude.exe"
 """, url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/{{ version }}/windows-x64/claude", version_list_url = "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/latest" }
-# Executor, the local MCP gateway xpkg/configs/executor/install.nu runs. Same
-# release as nix/home/darwin/packages/executor.nix: bump the two together. The
-# checksum is the sha256 of the win32-x64 tarball.
-"http:executor" = { version = "2.0.0-beta.87", bin_path = "package", platforms = { windows-x64 = { url = "https://github.com/UsefulSoftwareCo/executor/releases/download/executor@{{version}}/executor-{{version}}-win32-x64.tgz", checksum = "sha256:2911d8940f89a1a0be147bf888a886435c0c13e0d123ffe98aebb23ecd91e910" } } }
 deno = "2"
 go = "latest"
 # Corretto 25.0.5.1 fixes Java4Shell (CVE-2026-114938). The tool option lifts

@@ -317,7 +317,6 @@ path = [
     "nix/home/configs/executor/apps/parallel/index.ts",
     "nix/home/configs/executor/apps/parallel/provider.ts",
     "nix/home/configs/executor/apps/parallel/package.json",
-    "nix/home/darwin/packages/executor.nix",
     "xpkg/configs/executor/install.nu",
     "xpkg/configs/executor/mcp-headers.nu",
     "nix/home/configs/claude/profile-wiring.sh",

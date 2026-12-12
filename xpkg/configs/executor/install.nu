@@ -4,7 +4,7 @@
 # nix/home/darwin/default.nix: one local Executor server (http://127.0.0.1:4312,
 # data in ~/.executor/v2/cli) holds and refreshes every upstream MCP OAuth
 # login, and the declared apps are applied to it. The binary is the mise pin
-# "http:executor" in xpkg/configs/mise/config.toml.
+# "http:executor" in nix/home/mise-global.toml.
 if $nu.os-info.name != windows {
     return
 }

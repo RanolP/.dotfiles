@@ -40,7 +40,9 @@ let
   # One Executor server holds and refreshes every upstream MCP OAuth login, so
   # parallel Claude sessions stop racing one shared keychain token (rotating
   # refresh tokens revoke the grant when two sessions refresh at once).
-  executor = import ./packages/executor.nix { inherit pkgs; };
+  # The binary is the mise pin "http:executor" in ../mise-global.toml, reached
+  # through its shim so the launchd paths stay fixed across version bumps.
+  executor = "${config.home.homeDirectory}/.local/share/mise/shims/executor";
   executorState = "${config.home.homeDirectory}/.local/state/executor";
 
   espansoApp = "${config.home.homeDirectory}/Applications/Espanso.app";
@@ -122,7 +124,6 @@ in
     pinentry-tty
 
     (import ./packages/xcodes.nix { inherit pkgs; })
-    executor
 
     docker-compose
 
@@ -224,11 +225,13 @@ in
   # `executor` CLI call and the headersHelper read, so they attach to this
   # process instead of starting their own. If a server already holds the data
   # directory it exits 0, and SuccessfulExit=false then leaves that one be.
+  # The shim path does not change on a version bump, so a running server keeps
+  # the old version until it exits or the user logs out.
   launchd.agents.executor = {
     enable = true;
     config = {
       ProgramArguments = [
-        "${executor}/bin/executor"
+        "${executor}"
         "serve"
         "--service"
       ];
@@ -259,7 +262,7 @@ in
       ProgramArguments = [
         "${pkgs.python3}/bin/python3"
         "${../configs/executor/apply.py}"
-        "${executor}/bin/executor"
+        "${executor}"
         "${../configs/executor}/apps.json"
         "${config.home.homeDirectory}/.claude-personal/executor-apps.json"
       ];

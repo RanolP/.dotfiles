@@ -320,6 +320,7 @@ path = [
     "xpkg/configs/executor/install.nu",
     "xpkg/configs/executor/mcp-headers.nu",
     "xpkg/configs/executor/mcp-stdio.nu",
+    "xpkg/configs/antigravity/install.nu",
     "nix/home/configs/executor/mcp-stdio.sh",
     "nix/home/configs/claude/profile-wiring.sh",
     "nix/home/configs/claude/private-plugins.sh",

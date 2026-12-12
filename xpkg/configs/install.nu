@@ -51,6 +51,7 @@ def tool-units [configs: path] {
         {name: codex, script: $'($configs)/codex/install.nu', when: (installed codex)}
         {name: pi, script: $'($configs)/pi/install.nu', when: (installed pi)}
         {name: opencode, script: $'($configs)/opencode/install.nu', when: (installed opencode)}
+        {name: antigravity, script: $'($configs)/antigravity/install.nu', when: (installed agy)}
     ]
     | where when
     | reject when

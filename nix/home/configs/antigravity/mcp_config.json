@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "executor": {
+      "command": "/Users/ranolp/.local/libexec/executor-mcp-stdio"
+    }
+  }
+}

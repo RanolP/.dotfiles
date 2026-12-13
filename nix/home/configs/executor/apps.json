@@ -4,6 +4,7 @@
     { "name": "sentry", "mcp": "https://mcp.sentry.dev/mcp" },
     { "name": "sosumi", "mcp": "https://sosumi.ai/mcp" },
     { "name": "fastmail", "mcp": "https://api.fastmail.com/mcp" },
+    { "name": "cloudflare", "mcp": "https://mcp.cloudflare.com/mcp" },
     { "name": "parallel", "source": "apps/parallel" }
   ]
 }

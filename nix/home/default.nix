@@ -345,13 +345,6 @@ in
       ".profile".text = ''
         export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
       '';
-      # Tokens come from the environment (~/.secrets.env, gh auth token), so no
-      # secret lands in the store. pnpm >= 10.34.2 expands ${...} only in this
-      # user-level file, not in a repository's .npmrc.
-      ".npmrc".text = ''
-        //registry.npmjs.org/:_authToken=''${NPM_TOKEN}
-        //npm.pkg.github.com/:_authToken=''${GITHUB_TOKEN}
-      '';
       ".claude/CLAUDE.md".source = claudeUserRules;
       ".claude/statusline.sh" = {
         source = ./configs/claude/statusline.sh;
@@ -618,6 +611,30 @@ in
         ${pkgs.gawk}/bin/awk '/^\[/ { keep = ($0 ~ /^\[projects\./ || ($0 ~ /^\[mcp_servers\./ && $0 !~ /^\[mcp_servers\."?atlassian("|\]|\.)/)) } keep' "$localTrust"
       } >> "$out"
     fi
+  '';
+
+  # ~/.npmrc is partly managed: `npm login` and `npm config set` write to it,
+  # so it is a real file, and activation only adds a repo key that the file
+  # does not have yet. A key npm wrote (a login token) wins over the repo
+  # default. Tokens default to the environment (~/.secrets.env, gh auth token)
+  # so no secret lands in the store; pnpm >= 10.34.2 expands ${...} only in
+  # this user-level file, not in a repository's .npmrc.
+  home.activation.npmrc = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    out="$HOME/.npmrc"
+    if [ -L "$out" ]; then
+      run cp "$(readlink "$out")" "$out.tmp"
+      run rm -f "$out"
+      run mv "$out.tmp" "$out"
+      run chmod 0600 "$out"
+    fi
+    [ -f "$out" ] || { run touch "$out"; run chmod 0600 "$out"; }
+    while IFS= read -r line; do
+      key="''${line%%=*}"
+      grep -qF "$key=" "$out" || run sh -c 'printf "%s\n" "$1" >> "$0"' "$out" "$line"
+    done < ${pkgs.writeText "npmrc-defaults" ''
+      //registry.npmjs.org/:_authToken=''${NPM_TOKEN}
+      //npm.pkg.github.com/:_authToken=''${GITHUB_TOKEN}
+    ''}
   '';
 
   # Pi rewrites ~/.pi/agent/settings.json in place at runtime, so it is neither

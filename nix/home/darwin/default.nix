@@ -26,6 +26,15 @@ let
     PYTORCH_MPS_LOW_WATERMARK_RATIO = "0.4";
   };
 
+  # Android CLI pre-release flags. ANDROID_CLI_APKSIM=1 unlocks the hidden
+  # `android apksim` (droidsim), which runs a compiled APK as a Mac window with
+  # no emulator. Drop it once apksim ships ungated.
+  # https://x.com/evowizz/status/2131792947142090960
+  androidCliVars = {
+    ANDROID_CLI_APKSIM = "1";
+  };
+  shellEnvVars = buildThrottleVars // androidCliVars;
+
   # Absolute path: sudo resets PATH, so bare `darwin-rebuild` isn't found.
   rebuildCmd = "sudo /run/current-system/sw/bin/darwin-rebuild switch --flake /Users/ranolp/.dotfiles/nix#ranolp-work-MBP-26";
 
@@ -103,10 +112,10 @@ in
 
   home.homeDirectory = "/Users/ranolp";
 
-  home.sessionVariables = buildThrottleVars;
-  programs.nushell.environmentVariables = buildThrottleVars;
+  home.sessionVariables = shellEnvVars;
+  programs.nushell.environmentVariables = shellEnvVars;
   home.file.".profile".text = lib.mkBefore (
-    lib.concatLines (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}") buildThrottleVars)
+    lib.concatLines (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}") shellEnvVars)
   );
 
   # Global Gradle defaults for this 24 GB Mac: cap parallel workers to P-core

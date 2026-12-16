@@ -24,7 +24,8 @@ The user wrote these model answers while grading five models blind on 2026-11-25
 - **Write to the named reader, about the subject.** Explain nothing that reader already knows, and never describe the text to its own reader ("이 절은 ...를 설명한다"); "누구한테 설명하세요...?" was the verdict.
 - **Describe a property, not a directive.** This governs a message shared with a team; a warning addressed to the one person who decides names what they do. A team message states what a thing is like ("싸지만 도구 고장을 보고하지 않는 경향이 있다"), not what readers should do ("확인하자"), and the reader draws the action from the property. This holds even when the facts carry the author's proposal or request: in the 2026-11-25 test the facts said "확인하자고 제안한다" and "맡기지 말자고 요청한다", and the drafts that wrote those as 확인하자 or as requests were failed ("왜 요청을 하고 있음???"), while one that only said a proposal exists passed.
 - **Open dry on the fact.** The first sentence is the fact itself ("11월 25일 ... 모델 카드를 비교했다."), not an announcement of what follows ("...두 가지와 참고 하나를 공유합니다").
-- **A heading or lead sentence carries the conclusion.** "구현은 gpt-6.1-sol이 맡는다", not "구현자 선택 기준"; criteria without the verdict leave "그래서 결론이 뭔데?".
+- **A heading or lead sentence carries the conclusion.** "구현은 gpt-6.1-sol이 맡는다", not "구현자 선택 기준"; criteria without the verdict leave "그래서 결론이 뭔데?". In a design or reference doc the heading is the topic's name and the lead sentence carries the conclusion: "### 동기" over "동기 요청은 응답 하나로 끝난다" ("이런 문장이 헤딩이라고 진심으로 생각함?").
+- **Section order carries sequence.** When rules apply in order, write the sections in that order and drop the sentence announcing it ("규칙은 아래 순서로 평가하고, <- 이런 문장이 필요 없이 섹션 순서만 보면 되어야 해").
 
 ## Language routing
 
@@ -74,6 +75,7 @@ For English text, three more checks:
 Each rule was earned by a real review:
 
 - **Define a label at or before its first use.** Session-coined letter labels ("Option A/B"), coined terms ("신원 블로커") and role abstractions ("정책 평면") mean nothing to a cold reader. Introduce the alternatives first, then the decision; prefer real names over letters. A coined term that must exist gets an inline definition at first use, plus a bottom glossary entry if used repeatedly.
+- **Use the field's standard term and link its standard.** "액세스 토큰", "refresh token", "OAuth 2 Client Credentials" with a link to the spec, never a homemade gloss ("출입증", "사람 번호", "로그인 유지 정보"); a protocol step names what it carries and the standard it follows ("토큰 요청 <- 무엇을 갖고 어떤 표준에 의거해서?").
 - **Describe the mechanism instead of naming the pattern.** "점진적으로 적용한다. 한 번에 갈아엎지 않고 하나씩 옮긴다" beats "Strangler Fig 패턴으로 간다".
 - **Concrete duties over abstract role-words.** "controller가 신원 확인·권한 검사·감사를 맡는다", not "controller가 정책 평면을 맡는다".
 - **Complete sentences; brevity from structure.** Em-dash/middot/arrow chains and "X = Y" noun fragments make the reader decompress -- telegraphic compression is not concision. One topic per bullet line, elaboration one level down as a sub-list.

@@ -41,6 +41,16 @@ One dominant type per text; a text that needs two types is two documents linked 
 - Watch for: a body that is one telegraphic term-dump ("X = Y" fragments, undefined labels like "Option A", pattern name-drops, glossary-first ordering -- see `prose.md`); status lines mixing done and pending in one sentence -- split them into the checklist; a deferred plan styled like the adopted one -- gate it visibly ("재검토 조건 충족 시").
 - A repo template overrides this order: keep its headers verbatim and fit the sections under them (`github-master` skill, `guides/pr.md`).
 
+### Layered design doc -- a system's docs site -- "what does this system guarantee"
+
+A PR, ADR or one-off design note is Status / design above; a system documented for the long run is this type.
+
+- Shape: three layers, each a sidebar group -- 1. 설계 (design: the rules the system keeps), 2. 구현 (implementation: what the code does now, with the reference under it), 3. 해설 (explanation: why it is so). One topic gets a page of the same name in each layer it needs, and a design sentence that would need detail links to that page.
+- The design layer's reader is the system's designer ("우리는 클라이언트가 아니고 메잌, 설계자야"). It holds what is guaranteed, to whom, under which condition. Values (lifetimes, limits), error codes, request and response shapes, infrastructure (load balancer, binary), local and e2e setup, operating tactics ("조직장이 하위 조직 키를 막으려면") and unbuilt work ("아직 만들지 않은 것") go to 구현 or its reference, leaving one link line: "<그룹>의 평가 우선순위는 [구현](...)을 확인하라."
+- The overview is a narrative: what the system is and what it gives, in one sentence, then the flow picture, then what that flow makes possible. The user's model answer: "<제품>은 AI Gateway로, 어떤 Provider든 기존에 쓰던 SDK로 편하게 부를 수 있다. {diagram} 위와 같은 흐름으로, (1) 키 관리 (2) 예산 설정 및 정산 (3) 통계 분석이 가능하다." A list of decisions is not an overview ("결정을 단순히 나열하는 건 쓸모가 없다").
+- A section is its one core sentence plus the examples that show it; a sentence that core sentence already implies goes ("어댑터는 순수하게 변환만 한다. 인증, 정산 등은 외재화한다. <- 이게 핵심이고 나머지 문장 다 곁가지죠?").
+- Watch for: one page carrying background, goals, a decision table, acceptance criteria and security together (the 2026-12 OIDC `policy.md`, 168 lines, with whole paragraphs in decision-table cells) -- split it by layer; a value repeated across pages (its "15분" six times) -- it lives once, in 구현.
+
 ### Bug report and proposed-design pages
 
 The design-review gallery follows its own skill instead.
@@ -52,7 +62,7 @@ The design-review gallery follows its own skill instead.
 ## Rule 1 -- Information architecture
 
 1. **One thing per page.** A page answers one question; "Also, ..." signals a second page.
-2. **Overview first.** Open with what this is, who it's for, and what the reader can do after.
+2. **Overview first.** Open with what this is, who it's for, and what the reader can do after, told as a narrative the reader follows rather than a list of decisions ("글을 읽는 서사가 없잖냐").
 3. **Predictable.** Conventional section order, names and structure for the type; surprise is friction.
 4. **Value first.** The most useful information leads the page and each section; caveats and background come later.
 5. **Headings carry the outline.** The doc is understandable from headings alone; make them specific and parallel.
@@ -67,6 +77,8 @@ Each rule was earned by a real review.
 - **A planning or handoff doc holds only what to do**: next steps, eventual work, and failed approaches with the reason each failed. Current state goes stale on the next commit, git log already holds what was done, and the code is the source of truth for structure, so "Current State", "What Was Done" and "Key Files" sections are cut.
 - **User-facing copy starts from the reader's persona.** Onboarding pages, reports and any screen an end user reads say what that reader can ask for, what happens on their side in plain words, and one easy next action; the system's own name, internal skill names and harness jargon come out. A non-engineer gets a sentence to paste back to Claude instead of a shell command, and each message is written for its own case rather than filled into a `"{X} 항목이 실패했어요"` template.
 - **Show a flow or a mapping.** A 3+ step flow or a source -> generated mapping gets a table, a tree or a code pair rather than a paragraph. A before -> after pair appears only when the reader must act on the difference (migrate a call site, change a config); a PR or design text states the new behavior, since drafts that compared before and after were marked down.
+- **Show a rule through real cases.** A rule with conditions is a run of concrete cases, each case a sentence with its conditions marked as tags ("문장형 나열이되, 각 조건을 tag처럼 표시해서 복잡하지 않은척하자"), or example cards and tabs; an abstract rule table and a diagram of the same rule together were "너무 복잡한데 그냥 실제 사례 나열로 규칙을 설명해".
+- **A figure shows how the thing works.** Draw the behavior: a simplified version of the real screen beats an icon for it ("Statistics는 오히려 아이콘이 아니라 실제로 볼 대시보드를 약간 단순화해 넣는 게 낫죠?"), and a figure that adds nothing to the sentence beside it goes ("다이어그램이 도움이 안되는데 왜 넣어").
 - **A table cell holds a value, not a paragraph.** A cell is a word, a number, an identifier or a short phrase; a row whose cells are sentences is a list of paragraphs, and a column whose cells are mostly "없다" goes. The 2026-11-30 evaluation page put two-sentence cells in a before/now table and a "rebuild 영향" column reading "없다." three times.
 - **Use the transport's affordances.** A capability the transport file lists (task-list checkboxes, collapsible sections, callouts) carries its structure, so the prose does not have to.
 
@@ -92,6 +104,7 @@ Pick the form from the schema's shape and the transport's capabilities; each row
 | ordered events in time | timeline or numbered list | numbered list |
 | steps the reader performs | numbered steps, each with its expected result | numbered steps |
 | branches, conditions | block-coding tree in a plain fence | the same tree |
+| a rule with conditions (who may do what) | concrete cases as sentences with condition tags, example cards or tabs | a list of case sentences |
 | part / whole, containment | nested list, or an SVG diagram of what sits inside what | nested list |
 | cause -> forced actions | the cause as a parent item, each action as a sub-item | the same nesting |
 | quantities compared across many items | chart (SVG) | sorted table or sorted list |

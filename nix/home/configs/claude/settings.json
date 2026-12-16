@@ -84,7 +84,7 @@
     "GH_PAGER": "cat",
     "PAGER": "cat"
   },
-  "effortLevel": "medium",
+  "effortLevel": "high",
   "theme": "dark",
   "skipAutoPermissionPrompt": true,
   "autoUpdates": false,

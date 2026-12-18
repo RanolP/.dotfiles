@@ -4,8 +4,8 @@
 A publish is an outside-visible mutation that cannot be taken back: a version
 number, once on the registry, stays burned even after an unpublish or yank. The
 user's rule is that every outside-visible mutation goes through them, so the
-publish command is denied here and handed to the user as a one-line shell code block
-they run themselves.
+publish command is denied here and handed to the user in a one-line ```bash fence
+they run with the run button that tag gives it.
 
 Denied, at any command position (after operators, NAME=val assignments, the
 usual wrappers, `sh -c`/`eval` strings and `$(...)`/backtick bodies):
@@ -31,7 +31,8 @@ import sys
 
 REASON = ("Publishing to a package registry needs the user's explicit go. "
           "Hand the exact command to the user as a "
-          "one-line shell code block to run themselves, and wait for their result. "
+          "one-line ```bash fence, whose tag gives the user a run button, "
+          "and wait for their result. "
           "A `--dry-run` variant passes this guard.")
 
 SHELLS = {"bash", "sh", "zsh", "dash", "fish"}

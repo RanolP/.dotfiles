@@ -6,11 +6,11 @@
 # check fails with "bad protocol version" (jdx/mise#16409, fixed in 2026.12.2).
 pkgs.stdenv.mkDerivation rec {
   pname = "mise";
-  version = "2026.12.4";
+  version = "2026.12.11";
 
   src = pkgs.fetchurl {
     url = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-macos-arm64.tar.gz";
-    hash = "sha256-0r0s6TppQZ1OfvYiFUnl2nzejMsaPXfc73UiUKkoO2Q=";
+    hash = "sha256-s/x8PWOMV9v2iQCA+OE2mBjuo0h7+C0t9jJM3q2y1rI=";
   };
 
   sourceRoot = ".";

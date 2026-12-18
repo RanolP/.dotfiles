@@ -196,6 +196,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "[ -n \"$CLAUDE_ENV_FILE\" ] && echo 'command -v mise >/dev/null && eval \"$(mise hook-env -s bash)\"' >> \"$CLAUDE_ENV_FILE\"; true"
+          },
+          {
+            "type": "command",
             "command": "python3 ~/.claude/hooks/mcp-auth-log.py"
           },
           {

@@ -63,7 +63,7 @@
 - Name every referent by exact identifier (`path/file.py:42`, branch, SHA, ticket key, literal command), pairing an opaque one with its meaning -- `PR #128 (Fix token refresh race)` -- later the meaning-name; scan the draft for `#\d+`, 7+ hex and `[A-Z]+-\d+` before sending.
 - Use names the reader knows, not session-coined ones; say who wrote a message; report a subagent's or job's ID, task and verdict; number multi-section items uniquely (W1, A1); expand chat shorthand (`r-q` -> `react-query`).
 - ABSOLUTE: a shared body (PR, review, ticket, doc, artifact, message) inlines the substance and links only where the reader can reach; confirm a referenced path exists on that branch; keep local-only paths out.
-- A command handed to the user carries its location (`git -C /abs/path ...` or the tool's path option), never a `cd`; one one-line fence per command or alternative, explanation outside it.
+- A command handed to the user carries its location (`git -C /abs/path ...` or the tool's path option), never a `cd`; put each command or alternative in its own one-line ```` ```bash ```` fence, since that language tag is what gives T3 Code its run button, explanation outside it.
 - Markdown prose: one line per paragraph, reflowing touched hard-wrapped ones; commit bodies wrap at 72.
 
 ## Verification

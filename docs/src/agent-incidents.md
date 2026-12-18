@@ -236,6 +236,10 @@ The corrections that shaped it, verbatim: "우리는 문서를 설계 - 구현 -
 
 Rules changed, in the articulate skill only (say-it-once, coined labels, cutting what the reader knows and value-only table cells already existed there): `information-design.md` gains the "Layered design doc" type (three layers, design holds guarantees, narrative overview, one core sentence per section), "Show a rule through real cases", "A figure shows how the thing works", a schema-to-form row for conditional rules, and a narrative clause on "Overview first"; `prose.md` gains a topic-name heading exception for design and reference docs, "Section order carries sequence" and "Use the field's standard term and link its standard". That repo's spec template, the producer of the bad shape, is outside this repo and unchanged.
 
+## 2026-12-18 -- a command handed to the user in an untagged fence had no run button
+
+In an aigw session a hook blocked the agent's `git push`, and the agent handed the command to the user in a fence with no language tag. The user: "저거 bash로 줘봐". Given again in a ```` ```bash ```` fence, the command got a run button in T3 Code, and the user: "run button 생기네 굿~". T3 Code draws the run button only for a fence tagged as shell, so an untagged fence leaves the user to copy the command by hand. The shared rule on commands handed to the user and the Claude rule (approval) now name the ```` ```bash ```` fence and say that its tag gives the run button.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

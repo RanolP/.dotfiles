@@ -60,6 +60,7 @@ in
     # plain upgrade; greedy makes the rebuild the one place they move.
     greedyCasks = true;
     brews = [
+      "cloudflared"
       "git-absorb"
       "git-filter-repo"
       "mdbook"

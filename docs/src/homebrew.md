@@ -18,6 +18,7 @@ Declarative Homebrew managed by [nix-homebrew](https://github.com/zhaofengli/nix
 
 | Formula | Purpose |
 |---------|---------|
+| cloudflared | Cloudflare Tunnel client |
 | git-absorb | Auto-fixup commits |
 | git-filter-repo | Rewrite git history |
 | mdbook | Build this documentation |
@@ -43,9 +44,19 @@ Declarative Homebrew managed by [nix-homebrew](https://github.com/zhaofengli/nix
 | shottr | Screenshot utility |
 | menubarx | Menu bar browser |
 | proxyman | HTTP debugging proxy |
-| thaw | Menu bar utility |
+| ranolp/pins/thaw | Menu bar utility, held at 2.1.0 (see Pinned casks) |
 
 The `displaylink`, `obs`, `steam`, and `tailscale-app` casks are scoped to `ranolp-work-MBP-26` in `nix/darwin/default.nix`.
+
+## Pinned casks
+
+A Brewfile entry has no version field, so a cask that must stay at an old version is served from the local tap `ranolp/pins`. Its files live in `nix/darwin/homebrew-pins/Casks/`, copied verbatim from the `Homebrew/homebrew-cask` commit of that version; nix-homebrew syncs the directory into `/opt/homebrew/Library/Taps/ranolp/homebrew-pins` and trusts the tap. Declaring the cask by its full name (`ranolp/pins/<token>`) makes `brew bundle` reinstall an app that came from `homebrew/cask` from the pinned file once, after which `upgrade` sees it as current.
+
+| Cask | Pinned at | Why |
+|------|-----------|-----|
+| thaw | 2.1.0 (`homebrew-cask` commit `f81965e07e80`) | 3.x requires macOS 27; this host runs macOS 26, so the greedy upgrade failed the whole rebuild |
+
+To follow upstream again, delete the file and change the entry back to the bare token.
 
 ## Fonts (casks)
 

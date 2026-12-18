@@ -510,3 +510,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 RanolP"
 SPDX-License-Identifier = "MIT"
+
+# Vendored verbatim from Homebrew/homebrew-cask Casks/t/thaw.rb at commit f81965e07e80 (thaw 2.1.0).
+[[annotations]]
+path = ["nix/darwin/homebrew-pins/Casks/thaw.rb"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2013-present Homebrew contributors"
+SPDX-License-Identifier = "BSD-2-Clause"

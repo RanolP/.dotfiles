@@ -42,6 +42,14 @@ in
   # blank it on purpose and keep running in $SHELL.
   launchd.user.envVariables.T3CODE_TERMINAL_SHELL = "/etc/profiles/per-user/ranolp/bin/nu";
 
+  nix-homebrew = {
+    taps."ranolp/homebrew-pins" = builtins.path {
+      path = ./homebrew-pins;
+      name = "homebrew-pins";
+    };
+    trust.taps = [ "ranolp/pins" ];
+  };
+
   # Homebrew — GUI apps only (CLI tools go through nix)
   homebrew = {
     enable = true;
@@ -59,6 +67,10 @@ in
     # Self-updating casks (karabiner-elements, raycast, ...) are skipped by a
     # plain upgrade; greedy makes the rebuild the one place they move.
     greedyCasks = true;
+    # A Brewfile entry carries no version, so a cask that must stay at an old
+    # version comes from ./homebrew-pins, which holds that version's cask file
+    # (thaw: 3.x needs macOS 27). Remove the file to follow upstream again.
+    taps = [ "ranolp/pins" ];
     brews = [
       "cloudflared"
       "git-absorb"
@@ -88,7 +100,7 @@ in
       "shottr"
       "menubarx" # menu bar browser
       "proxyman" # HTTP debugging proxy
-      "thaw" # menu bar utility
+      "ranolp/pins/thaw" # menu bar utility, held at the version in ./homebrew-pins
       "t3-code" # GUI for coding agents (Claude Code, Codex)
     ]
     ++ (casksByHost.${hostName} or [ ]);

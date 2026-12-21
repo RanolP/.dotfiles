@@ -24,6 +24,8 @@ let
     YARN_ENABLE_TELEMETRY = "0";
     HF_HUB_DISABLE_TELEMETRY = "1";
     STREAMLIT_BROWSER_GATHER_USAGE_STATS = "false";
+    # Whiteboard CLI and MCP server (the desktop app gets it from launchd env).
+    DEV_FAST_TELEMETRY_DISABLED = "1";
   };
 in
 {

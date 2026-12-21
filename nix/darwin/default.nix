@@ -41,6 +41,10 @@ in
   # for GUI apps. Takes effect on the next T3 Code launch. Project scripts
   # blank it on purpose and keep running in $SHELL.
   launchd.user.envVariables.T3CODE_TERMINAL_SHELL = "/etc/profiles/per-user/ranolp/bin/nu";
+  # Whiteboard runs local-only: its desktop server reads this from the app's
+  # launchd env and opts out of PostHog telemetry and crash-dump upload
+  # whatever the in-app setting says. Shells get it from programs/telemetry.nix.
+  launchd.user.envVariables.DEV_FAST_TELEMETRY_DISABLED = "1";
 
   nix-homebrew = {
     taps."ranolp/homebrew-pins" = builtins.path {
@@ -48,6 +52,7 @@ in
       name = "homebrew-pins";
     };
     trust.taps = [ "ranolp/pins" ];
+    trust.casks = [ "devdotfast/tap/whiteboard" ];
   };
 
   # Homebrew — GUI apps only (CLI tools go through nix)
@@ -70,7 +75,10 @@ in
     # A Brewfile entry carries no version, so a cask that must stay at an old
     # version comes from ./homebrew-pins, which holds that version's cask file
     # (thaw: 3.x needs macOS 27). Remove the file to follow upstream again.
-    taps = [ "ranolp/pins" ];
+    taps = [
+      "ranolp/pins"
+      "devdotfast/tap" # Whiteboard; the tap itself is pinned in flake.nix
+    ];
     brews = [
       "cloudflared"
       "git-absorb"
@@ -102,6 +110,7 @@ in
       "proxyman" # HTTP debugging proxy
       "ranolp/pins/thaw" # menu bar utility, held at the version in ./homebrew-pins
       "t3-code" # GUI for coding agents (Claude Code, Codex)
+      "devdotfast/tap/whiteboard" # whiteboard.build desktop app; self-updating, telemetry off via launchd env
     ]
     ++ (casksByHost.${hostName} or [ ]);
   };

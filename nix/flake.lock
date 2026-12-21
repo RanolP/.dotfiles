@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "devdotfast-tap": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793407224,
+        "narHash": "sha256-g2M5XvsXnoxvbDW2YVK0WoGHr4Ijk24lTL5rmmIpuwk=",
+        "owner": "devdotfast",
+        "repo": "homebrew-tap",
+        "rev": "4e08606bd2eed6dc6d7683d793d4ee8d19884718",
+        "type": "github"
+      },
+      "original": {
+        "owner": "devdotfast",
+        "repo": "homebrew-tap",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -152,6 +168,7 @@
     },
     "root": {
       "inputs": {
+        "devdotfast-tap": "devdotfast-tap",
         "home-manager": "home-manager",
         "homebrew-brew": "homebrew-brew",
         "nix-darwin": "nix-darwin",

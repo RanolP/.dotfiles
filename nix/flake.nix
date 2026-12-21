@@ -24,6 +24,12 @@
       inputs.brew-src.follows = "homebrew-brew";
     };
 
+    # Whiteboard's Homebrew tap, pinned in flake.lock; moves with `nix flake update`.
+    devdotfast-tap = {
+      url = "github:devdotfast/homebrew-tap";
+      flake = false;
+    };
+
     nur.url = "github:nix-community/NUR";
   };
 
@@ -36,6 +42,7 @@
       nix-homebrew,
       nur,
       homebrew-brew,
+      devdotfast-tap,
       ...
     }:
     let
@@ -68,6 +75,7 @@
               enable = true;
               enableRosetta = false;
               user = username;
+              taps."devdotfast/homebrew-tap" = devdotfast-tap;
             };
 
             home-manager = {

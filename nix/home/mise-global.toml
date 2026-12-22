@@ -28,7 +28,7 @@ gh = "2.106.1"
 delta = "0.23.0"
 cmake = "4.5.1"
 difftastic = "0.72.0"
-claude = "2.1.339"
+claude = "2.1.354"
 "npm:@earendil-works/pi-coding-agent" = "1.8.0"
 # @ampcode/cli places its native binary in postinstall, which npm 12's allowScripts blocks
 # under mise's npm backend; fetch the per-platform binary tarball directly instead.

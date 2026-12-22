@@ -25,6 +25,7 @@ let
     "Figma"
     "Code"
     "Slack"
+    "rhobot"
   ];
 in
 {

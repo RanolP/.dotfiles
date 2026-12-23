@@ -16,6 +16,9 @@ const [meta, ...items] = JSON.parse(readFileSync(dir + "timeline.json", "utf8"))
 const events = JSON.parse(readFileSync(dir + "events.json", "utf8"));
 const total = meta.end - meta.start, steps = items.filter(x => x.kind === "step");
 expect(steps.length, "timeline.json has no step");
+const keys = items.filter(x => x.key);
+expect(keys.length <= 10, `${keys.length} key events; keep the ones that decide the result, 10 at most`);
+expect(keys.every(x => Array.isArray(x.key) && x.key.length <= 2 && x.key.every(v => v && typeof v === "string")), 'a key is not ["one sentence", "short value"]');
 // The same rule the viewer uses to find idle stretches.
 const beats = [...items.map(x => x.t), ...events.filter(e => e.type === 3 && e.data.source !== 0).map(e => e.timestamp - meta.start), total].sort((a, b) => a - b);
 const gap = beats.findIndex((t, i) => beats[i + 1] - t > 4000);
@@ -56,12 +59,25 @@ const visit = async ([name, width, height, colorScheme]) => {
   };
   bad(await screenAfter(0) === await screenAfter(total), "the same moment looks different after going back to the start");
 
+  await load();
+  bad((await p.locator("[role=tab][aria-selected=true]").innerText() === "핵심") === keys.length > 0, "the key tab is not first exactly when there are key events");
+  if (keys.length) {
+    const flash = p.locator("#flash");
+    for (const [i, k] of keys.entries()) {
+      await seek(k.t + 1);
+      // Two key events at the same moment show the later one.
+      if (!(keys[i + 1]?.t <= k.t + 1)) bad(await flash.isVisible() && (await flash.innerText()).includes(k.key[0]), `key event ${i + 1} is not shown over the screen`);
+      await shot(`key${i + 1}`);
+    }
+    if (keys.at(-1).t + 3100 < total) { await seek(keys.at(-1).t + 3100); bad(!await flash.isVisible(), "the last key event stays over the screen"); }
+  }
+
   for (const [i, s] of steps.entries()) { await seek((steps[i + 1]?.t ?? total + 1) - 1); await shot(`step${i + 1}`); }
   bad(await p.evaluate(() => document.querySelector("#fit iframe").contentDocument.body.innerText.trim().length > 0), "the replayed screen is empty at the end");
 
   for (let i = 0; i < await p.locator("[role=tab]").count(); i++) {
     await p.click(`#tab${i}`);
-    const rows = p.locator(`#panel${i} button.row`), n = await rows.count();
+    const rows = p.locator(`#${await p.locator(`#tab${i}`).getAttribute("aria-controls")} button.row`), n = await rows.count();
     if (n) {
       const row = rows.nth(n >> 1), label = await row.locator("time").innerText();
       await row.click();

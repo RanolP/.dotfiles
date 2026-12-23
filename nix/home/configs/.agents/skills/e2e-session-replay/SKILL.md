@@ -12,6 +12,8 @@ The deliverable is one real run that a person can rewind. The scripts live in th
 
 List the steps a user of the feature takes, and for each one the checks that prove it. Include the refusals and the failures as well as the happy path: a missing or altered credential, a value that must not trigger anything, a counterpart that is down and recovers, a limit that is reached. Take the expected values from the spec or the code before the run.
 
+Then choose the key events: the few moments, ten at most, that a viewer needs to judge the result, such as the feature's main effect arriving, a refusal holding, or a recovery after a failure. Preparation such as signing in or pressing a button stays an ordinary event. Write each as one sentence the viewer understands without the code, plus a short observed value: `["저장하면 상대 서버에 도착한다", "저장하고 2초 뒤"]`. The page opens on them, marks them large on the timeline and shows each over the screen as playback passes it.
+
 Everything runs locally against the real build of the feature: real server, real worker processes, a temporary database with invented people. Where an outside system cannot take part, write a small stand-in that behaves as its contract says (verifies the signature, returns the real status codes, can be told to fail). Name every stand-in as a stand-in on the replay page and in the report.
 
 ## 2. Prepare the run directory
@@ -36,12 +38,13 @@ The replay is built from timestamps, and a time that was not recorded cannot be 
 | Call | Records |
 | --- | --- |
 | `step(text)` | the start of a step in the plan |
-| `check(name, ok, detail)` | a check with the observed value |
+| `check(name, ok, detail, key)` | a check with the observed value; `key` is `[sentence, value]` and marks a key event |
 | `request(url, { method, headers, body, src, show })` | a call made outside the browser; `show(response)` returns the `req` and `res` to display, `show: false` records nothing |
 | `log(name, stream)` | a process's stdout or stderr, line by line |
 | `add("user", { text })` | who uses the page from here on, such as a role or "로그인 안 함" |
 | `add("db", { text })` | a direct database change |
 | `add("net", { src, method, url, status, ms, sent, res }, t)` | a call a stand-in received; `t` is when it arrived |
+| `add(kind, { ..., key })` | the same mark on an event that is not a check |
 | `save(dir, { url, note, secrets })` | writes `events.json` and `timeline.json`; `url` is the app's origin, `note` is shown at the top of the page, so name the stand-ins there |
 
 Secrets: password fields are always masked. `mask` is one selector for the other elements that show a secret (default `[data-e2e-mask]`); it hides text, input values and click labels. `show` keeps tokens out of recorded responses. Pass `save` every real secret of the run as `secrets: { name: value }`, session cookie values included; it searches both files and returns the names it found as `leaked`, never the values. `save` also returns the passed count and the failed checks, and makes the process exit 1 on a failure or a leak.
@@ -58,7 +61,7 @@ A failed check is a finding: read the cause, then fix the script if the script w
 
 ## 4. Check the replay page
 
-Replace `{{TITLE}}` and `{{SEARCH}}` in `replay/index.html` (the same title you gave `createRecorder`, and two to four sentences on what the page is). Then run `node view.mjs <project with playwright>`. It serves `replay/` under a content policy like the artifact's and tries four screen sizes, every tab, seeking, idle skipping, 4x speed and playing to the end. After PASS, look at the screenshots in `view/`: each `wide-step<n>.png` shows the end of step n, and its screen must match what that step claims.
+Replace `{{TITLE}}` and `{{SEARCH}}` in `replay/index.html` (the same title you gave `createRecorder`, and two to four sentences on what the page is). Then run `node view.mjs <project with playwright>`. It serves `replay/` under a content policy like the artifact's and tries four screen sizes, the key events, every tab, seeking, idle skipping, 4x speed and playing to the end. After PASS, look at the screenshots in `view/`: each `wide-step<n>.png` shows the end of step n, and its screen must match what that step claims. Each `wide-key<n>.png` shows key event n over the screen; read them in order and confirm that they alone tell what was proven, and move the mark if they do not.
 
 ## 5. Inspect the record, then publish
 

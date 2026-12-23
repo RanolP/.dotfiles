@@ -29,15 +29,23 @@ h1{font-size:18px;font-weight:600;margin:0}
 #now{display:flex;align-items:center;gap:4px 10px;font-weight:600;font-size:16px;min-height:28px}
 #now span{color:var(--sub);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums;flex:none}
 #track{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;margin:6px 0;font-size:13px;line-height:16px;color:var(--sub)}
-#lanes{position:relative;height:56px;touch-action:none;cursor:pointer}
+#lanes{position:relative;height:84px;touch-action:none;cursor:pointer}
 #lanes i{position:absolute;border-radius:2px;transform:translateX(-50%)}
 #lanes .step{top:0;bottom:0;width:1px;background:var(--line);border-radius:0}
-#lanes .mark{width:4px;height:12px}
+#lanes .mark{width:3px;height:10px;opacity:.38}
+#lanes .pin{top:2px;width:12px;height:18px;border-radius:3px 3px 6px 6px}
+#lanes .pin.on{outline:2px solid var(--ink);outline-offset:1px}
 #head{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--on);transform:translateX(-50%)}
 #seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #lanes:has(:focus-visible){outline:2px solid var(--on);outline-offset:4px}
 #tip{position:absolute;bottom:calc(100% + 6px);background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#names{display:grid;grid-template-rows:repeat(3,16px);gap:4px}
+#names{display:grid;grid-template-rows:24px repeat(3,16px);gap:4px;align-items:center}
+#names :first-child{color:var(--ink);font-weight:600}
+#flash{position:absolute;z-index:2;right:16px;bottom:16px;max-width:calc(100% - 32px);background:var(--c);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:18px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0004}
+#flash em{font-style:normal;font-weight:500;margin-inline-start:8px}
+#keys .row{padding:12px 14px;grid-template-columns:3em minmax(0,1fr);border-bottom:1px solid var(--line);border-inline-start:4px solid var(--c)}
+#keys .row b{display:none}#keys .row span{font-size:17px;font-weight:600}#keys .row em{display:block;font-weight:500;font-size:15px;color:var(--c)}
+#keys li.later .row{opacity:.6}
 #ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 #ctl button{min-width:40px;height:40px;border-radius:6px;display:grid;place-items:center}
 #ctl button:hover{background:var(--field)}
@@ -75,10 +83,10 @@ pre strong{display:block;font:500 13px "IBM Plex Sans KR",sans-serif;color:var(-
 }
 </style></head><body>
 <header><h1 id="title">{{TITLE}}</h1><span id="score"></span><p id="note" hidden></p></header>
-<section id="stage" aria-label="재생 화면"><div id="address"><span id="url">&nbsp;</span><span id="who"></span></div><div id="screen"><div id="fit"></div><div id="wait" role="status">기록을 불러오는 중</div></div></section>
+<section id="stage" aria-label="재생 화면"><div id="address"><span id="url">&nbsp;</span><span id="who"></span></div><div id="screen"><div id="fit"></div><div id="flash" hidden></div><div id="wait" role="status">기록을 불러오는 중</div></div></section>
 <section id="bar" aria-label="재생 조작">
 <div id="now"><span id="nth"></span><div id="step" class="clip"></div></div>
-<div id="track"><div id="names"><span>화면</span><span>서버</span><span>확인</span></div><div id="lanes"><div id="head"></div><input id="seek" type="range" min="0" max="1" value="0" step="100" aria-label="재생 위치"><div id="tip" hidden></div></div></div>
+<div id="track"><div id="names"><span>핵심</span><span>화면</span><span>서버</span><span>확인</span></div><div id="lanes"><div id="head"></div><input id="seek" type="range" min="0" max="1" value="0" step="100" aria-label="재생 위치"><div id="tip" hidden></div></div></div>
 <div id="ctl">
 <button id="play" aria-label="재생"><svg viewBox="0 0 24 24"><path id="icon" d="M7 4v16l13-8z"/></svg></button>
 <button id="prev" aria-label="이전 단계"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.500 12z"/></svg></button>
@@ -120,9 +128,12 @@ const main=async()=>{
  // 타임라인
  for(const s of steps){const i=h("i","step");i.style.left=s.t/total*100+"%";$("lanes").prepend(i)}
  for(const x of items){const lane=["click","input","nav"].includes(x.kind)?0:outside(x)?1:x.kind==="check"?2:-1;if(lane<0)continue;
-  const i=h("i","mark");i.style.cssText=`left:${x.t/total*100}%;top:${lane*20+2}px;background:${color(x)}`;$("lanes").insertBefore(i,$("head"))}
+  const i=h("i","mark");i.style.cssText=`left:${x.t/total*100}%;top:${lane*20+31}px;background:${color(x)}`;$("lanes").insertBefore(i,$("head"))}
 
+ const keys=items.filter(x=>x.key),pins=keys.map(x=>{const i=h("i","pin");i.style.left=x.t/total*100+"%";i.style.background=color(x);$("lanes").insertBefore(i,$("head"));return i});
  // 탭
+ const keyText=x=>(x.ok===false?"실패: ":"")+x.key[0];
+ const keyRow=x=>{const r=row(x),s=r.li.querySelector("span");s.className="";s.replaceChildren(keyText(x));if(x.key[1])s.append(h("em","",x.key[1]));r.li.querySelector(".end")?.remove();return r};
  const line=x=>{ // [본문, 덧붙임, 오른쪽]
   switch(x.kind){case"click":return[x.text,"누름"];case"input":return[x.value,`${x.text} 입력`];case"nav":return[x.text,"이동"];case"user":return[x.text,"사용자"];case"db":return[x.text,"DB"];case"check":return[x.text,x.detail];
    case"net":return[`${x.method} ${x.url}`,x.src==="브라우저"?"":x.src,`${x.failed?"실패":x.status}${x.ms!=null?` · ${x.ms}ms`:""}`];case"log":return[x.text,x.src];default:return[x.text]}};
@@ -136,9 +147,9 @@ const main=async()=>{
    if(!pre){pre=h("pre");pre.tabIndex=0;for(const[k,v]of more)pre.append(h("strong","",k),typeof v==="string"?v:JSON.stringify(v,null,1));li.append(pre);b.setAttribute("aria-expanded","true")}
    else{pre.hidden=!pre.hidden;b.setAttribute("aria-expanded",String(!pre.hidden))}};
   li.append(b);return{t:x.t,li}};
- const tabs=[["동작",x=>["step","user","nav","click","input","check"].includes(x.kind)||outside(x)],["네트워크",x=>x.kind==="net"],["콘솔",x=>x.kind==="console"],["로그",x=>x.kind==="log"],["확인",x=>x.kind==="check"]].map(([name,pick],i)=>{
-  const tab=h("button","",name),panel=h("div"),ol=h("ol"),rows=items.filter(pick).map(row);
-  tab.role="tab";tab.id="tab"+i;panel.role="tabpanel";panel.id="panel"+i;tab.setAttribute("aria-controls",panel.id);panel.setAttribute("aria-labelledby",tab.id);
+ const tabs=[...(keys.length?[["핵심",x=>x.key,keyRow]]:[]),["동작",x=>["step","user","nav","click","input","check"].includes(x.kind)||outside(x)],["네트워크",x=>x.kind==="net"],["콘솔",x=>x.kind==="console"],["로그",x=>x.kind==="log"],["확인",x=>x.kind==="check"]].map(([name,pick,make=row],i)=>{
+  const tab=h("button","",name),panel=h("div"),ol=h("ol"),rows=items.filter(pick).map(make);if(make===keyRow)panel.id="keys";else panel.id="panel"+i;
+  tab.role="tab";tab.id="tab"+i;panel.role="tabpanel";tab.setAttribute("aria-controls",panel.id);panel.setAttribute("aria-labelledby",tab.id);
   ol.append(...rows.map(r=>r.li));if(!rows.length)ol.append(h("li","row","기록이 없다"));panel.append(ol);document.querySelector("[role=tablist]").append(tab);document.querySelector("aside").append(panel);
   const o={tab,panel,rows,at:-2,held:-1e9};for(const e of["wheel","touchmove","pointerdown"])panel.addEventListener(e,()=>o.held=performance.now(),{passive:true});
   tab.onclick=()=>open(o);tab.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.stopPropagation();const n=tabs[(i+d+tabs.length)%tabs.length];open(n);n.tab.focus()};return o});
@@ -150,6 +161,8 @@ const main=async()=>{
   $("seek").value=now;$("seek").setAttribute("aria-valuetext",mmss(now));$("head").style.left=now/total*100+"%";$("clock").textContent=`${mmss(now)} / ${mmss(total)}`;
   const s=last(steps,now),n=steps.indexOf(s)+1;$("nth").textContent=`${n}/${steps.length}`;$("step").textContent=$("step").title=s?.text??"";
   $("url").textContent=(meta.url??"")+(last(navs,now)?.text??"");$("who").textContent=last(users,now)?.text??"";
+  const k=last(keys,now);pins.forEach((p,i)=>p.classList.toggle("on",keys[i]===k));
+  const f=$("flash"),show=k&&now-k.t<3000;f.hidden=!show;if(show&&f.at!==k){f.at=k;f.style.setProperty("--c",color(k));f.replaceChildren(keyText(k));if(k.key[1])f.append(h("em","",k.key[1]))}
   const at=cur.rows.findLastIndex(r=>r.t<=now);if(at===cur.at)return;cur.at=at;
   cur.rows.forEach((r,i)=>{r.li.classList.toggle("later",i>at);r.li.classList.toggle("cur",i===at)});
   if(performance.now()-cur.held>4000){const p=cur.panel,li=cur.rows[at]?.li;p.scrollTop=li?li.offsetTop-p.clientHeight*.55:0}
@@ -163,9 +176,9 @@ const main=async()=>{
  let dim=events.find(e=>e.type===4)?.data;player.on("resize",e=>{dim=e;size(e)});new ResizeObserver(()=>size(dim)).observe($("screen"));
  // 사건이 있는 시각들. 다음 사건까지 멀면 그 직전으로 건너뛴다.
  const beats=[...items.map(x=>x.t),...events.filter(e=>e.type===3&&e.data.source!==0).map(e=>e.timestamp-meta.start),total].sort((a,b)=>a-b);
- // 첫 화면 기록보다 앞으로 가면 rrweb이 다음 이동에서 그 화면을 다시 그리지 않는다.
- const first=events.find(e=>e.type===2).timestamp-events[0].timestamp+1;
- const go=()=>{const t=Math.max(now,first);playing?player.play(t):player.pause(t)};
+  // 첫 화면 기록보다 앞으로 가면 rrweb이 다음 이동에서 그 화면을 다시 그리지 않는다.
+  const first=events.find(e=>e.type===2).timestamp-events[0].timestamp+1;
+  const go=()=>{const t=Math.max(now,first);playing?player.play(t):player.pause(t)};
  function seek(t){now=Math.max(0,Math.min(total,t));if(player){go();paint()}}
  const set=on=>{if(on&&now>=total-50)now=0;playing=on;go();$("play").ariaLabel=on?"일시 정지":"재생";$("icon").setAttribute("d",on?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4v16l13-8z");if(on)requestAnimationFrame(tick)};
  const tick=()=>{if(!playing)return;now=Math.min(total,player.getCurrentTime());

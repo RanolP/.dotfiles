@@ -56,13 +56,13 @@ try {
   await page.getByRole("button", { name: "저장" }).click();
   await page.getByRole("listitem").waitFor();
   rec.check("저장하면 목록에 보인다", (await page.getByRole("listitem").innerText()) === "첫 메모");
-  rec.check("수신기에 한 번 도착한다", received.length === 1, `${received.length}건`);
+  rec.check("수신기에 한 번 도착한다", received.length === 1, `${received.length}건`, ["메모를 저장하면 수신기에 도착한다", `${received.length}건`]);
   await page.waitForTimeout(6000);
   rec.check("다시 보내지 않는다", received.length === 1, "6초 동안 추가 0건");
 
   rec.step("로그인하지 않고 저장한다");
   const no = await rec.request(url + "/api/notes", { method: "POST", body: "{}", src: "외부 호출", show: v => ({ req: "x-user 없음", res: v.json }) });
-  rec.check("거절한다", no.status === 401, String(no.status));
+  rec.check("거절한다", no.status === 401, String(no.status), ["로그인하지 않으면 저장하지 못한다", String(no.status)]);
 } catch (e) {
   rec?.check("실행이 끝까지 갔다", false, e.message.slice(0, 500));
 } finally {

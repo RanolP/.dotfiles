@@ -35,7 +35,8 @@ export async function createRecorder(page,{rrweb,mask="[data-e2e-mask]",keep=u=>
  return {items,events,add,
   start(){on=true},
   step(text){console.log("--",text);add("step",{text})},
-  check(name,ok,detail=""){add("check",{text:name,ok:!!ok,detail:String(detail)});console.log(ok?"PASS":"FAIL",name,detail);return !!ok},
+  // key: [핵심 한 문장, 짧은 값]. 전체에서 10개 안쪽만 단다.
+  check(name,ok,detail="",key){add("check",{text:name,ok:!!ok,detail:String(detail),...(key&&{key})});console.log(ok?"PASS":"FAIL",name,detail);return !!ok},
   // 브라우저 밖에서 부르는 요청도 같은 시계로 남긴다. show가 돌려주는 것만 기록한다.
   request(url,{method="GET",headers={},body,src="도구 서버",show}={}){const t=Date.now();return new Promise((ok,no)=>{const q=(url.startsWith("https")?https:http).request(url,{method,headers,rejectUnauthorized:false},r=>{let d="";r.on("data",x=>d+=x);r.on("end",()=>{let j=null;try{j=JSON.parse(d)}catch{}
    const v={status:r.statusCode,headers:r.headers,text:d,json:j};if(show!==false)add("net",{src,method,url:new URL(url).pathname,status:v.status,ms:Date.now()-t,...show?.(v)},t);ok(v)})});q.on("error",no);q.end(body)})},

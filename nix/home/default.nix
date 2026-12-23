@@ -187,6 +187,7 @@ let
     prompt-authoring = localSkill "prompt-authoring";
     ui-automation = localSkill "ui-automation";
     record-replay = localSkill "record-replay";
+    e2e-session-replay = localSkill "e2e-session-replay";
     metro-wait = localSkill "metro-wait";
     quint-verify = localSkill "quint-verify";
     copy-sync = localSkill "copy-sync";

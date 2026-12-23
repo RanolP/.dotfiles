@@ -81,6 +81,7 @@ path = [
     "nix/home/configs/.agents/skills/worktree/SKILL.md",
     "nix/home/configs/.agents/skills/modularize-by-domain/SKILL.md",
     "nix/home/configs/.agents/skills/metro-wait/SKILL.md",
+    "nix/home/configs/.agents/skills/e2e-session-replay/**",
     "nix/home/configs/.agents/skills/quint-verify/references/worked-example.md",
     "nix/home/configs/.agents/skills/visual-explainer/diagram-visualizer/template.html",
     "nix/home/configs/.agents/skills/visual-explainer/timeline-visualizer/README.md",

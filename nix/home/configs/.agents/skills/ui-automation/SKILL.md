@@ -84,7 +84,7 @@ For a window too long or too jittery for one assertion, record it instead and re
 
 ### A repro is produced by user actions
 
-A bug counts as reproduced only when real user input -- click, type, key, scroll, drag, navigation through the app's own controls -- brings the symptom on screen. Arrange the preconditions any way the product supports (fixture data, a QA account made through the product's QA MCP, a feature flag, a mocked response), then let the input do the rest. Reads such as `eval`, `get`, `snapshot` and the accessibility tree confirm what the screen shows; a symptom written into place by `eval`, a storage write or a DOM edit proves only that the write works, so it is no repro, and a fix built on it has nothing to verify against.
+A bug counts as reproduced only when real user input -- click, type, key, scroll, drag, navigation through the app's own controls -- brings the symptom on screen. Arrange the preconditions any way the product supports (fixture data, a test account, a feature flag, a mocked response), then let the input do the rest. Reads such as `eval`, `get`, `snapshot` and the accessibility tree confirm what the screen shows; a symptom written into place by `eval`, a storage write or a DOM edit proves only that the write works, so it is no repro, and a fix built on it has nothing to verify against.
 
 Static end-state verification is the one case that needs a single capture: when the thing you are proving is the settled screen — its layout, content and styling — take one screenshot plus one DOM and computed-style dump after the scenario finishes, instead of photographing every step on the way there. A state that persists is still there at the end, so the per-step shots add cost and no coverage. A state that expires is not, which is why everything transient stays captured in the batch that caused it.
 
@@ -134,7 +134,7 @@ Each of these produced a wrong verdict once. Check the matching one before repor
 - Raise a window once, at the step that needs it, and keep activate calls out of loops, timers and retries. A page that must stay in front gets the flags, or stop and ask.
 - Copy this section into every runtime-check worker's brief. Stop every loop and process you started before reporting, naming any that must keep running.
 
-## Designing the UI you check (the (UI) rule)
+## Designing the UI you check
 
 Let the UI explain itself: pick the layout the data's real shape and volume call for, give each element one label, and when you reach for copy to explain layout or usage, fix the hierarchy or affordance instead. Keep field labels, units, empty-state guidance and accessible names.
 

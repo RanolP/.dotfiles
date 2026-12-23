@@ -1,6 +1,6 @@
 # GitHub PR body
 
-Sources: `github-master` skill, `guides/pr.md`, `guides/issue.md`, `guides/pr-body-examples.md`. An issue body has the same capabilities. Lines marked "(unverified)" come from memory, not an installed file.
+Sources: skill `open-pr` and its `example.md`. An issue body has the same capabilities; its template lives in `.github/ISSUE_TEMPLATE/`. Lines marked "(unverified)" come from memory, not an installed file.
 
 ## Can
 
@@ -25,4 +25,4 @@ Sources: `github-master` skill, `guides/pr.md`, `guides/issue.md`, `guides/pr-bo
 
 ## Mechanics
 
-`gh pr create --body-file <file>` does not apply the repo template; fill it yourself (`guides/pr.md`). Korean bodies are complete 한다체 sentences.
+`gh pr create --body-file <file>` does not apply the repo template; fill it yourself (skill `open-pr`). Korean bodies are complete 한다체 sentences.

@@ -53,7 +53,6 @@ When a 시말서 for the same rule already exists:
 - Write the earlier 시말서's filename and date at the top of the new document, and state that its recurrence guard failed.
 - This time the recurrence guard **must not be a prose rule**. A rule already proved unable to stop it, so propose a machine-checked guard (a PreToolUse hook, a CI check).
 - Mark the repeat count as `N차 재발`.
-- Hand the repeated class to the `correct` skill, which moves it up the enforcement ladder and records it in the `## Rule enforcers` table.
 
 ## 4. Write the document
 
@@ -136,10 +135,9 @@ Do not write:
 Write the guard as **one file inside `~/.dotfiles` and the change to it**. Priority order:
 
 1. **PreToolUse guard** — `nix/home/configs/claude/hooks/<name>.py`. For any mistake a machine can check (a forbidden command, a forbidden path, a skipped step), this is the answer. A repeat incident always lands here.
-2. **One rule line** — `nix/home/configs/.agents/AGENTS.md` or `nix/home/configs/claude/CLAUDE.md`. Only for what a guard cannot express: intent, priority, judgement criteria.
+2. **One rule line** — `nix/home/configs/.agents/AGENTS.md` when it holds in every repo, else that repo's `AGENTS.md`. Only for what a guard cannot express: intent, priority, judgement criteria.
 3. **Memory file** — when the fact holds only in this project.
 
-For case 2, draft the rule by the `rule-write` skill, which owns generalizing the incident into the class of situation it belongs to, the file choice, merge-vs-new-section, and the bullet form. Run its steps up to the authored text and stop there.
 
 Write the guard into the document and stop there. Leave `~/.dotfiles` untouched: the 시말서 proposes the change, and the user applies it with a separate instruction when they want it, so the report carries no question about applying it.
 

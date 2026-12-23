@@ -7,7 +7,7 @@ description: Write text that a model reads as behavior -- a skill, a subagent br
 
 Naming an anti-pattern plants it. Attention latches onto X, and later steps drift toward the forbidden thing -- "no separate `app-manifest.json`" leaves the next reader thinking about `app-manifest.json`. This is the "don't think of an elephant" failure in its authoring form, and it is why a rules file full of `NEVER` lines reads as a list of suggestions.
 
-The reading form of this rule stays in `AGENTS.md` under `## Rules, guards and durable notes`: a prohibition that arrives in an instruction gets silently restated as the positive action that excludes it. This skill is the authoring form.
+When a prohibition arrives in an instruction, restate it as the positive action that excludes it.
 
 ## Write the `DO` sentence first, then read it alone
 
@@ -36,7 +36,7 @@ When the `NEVER` line is the `DO` line with the polarity flipped, it adds no fac
 Two lines that fail this test:
 
 - `DO: use the repo's package manager` / `NEVER: use a different package manager` -- the second is the first, inverted.
-- `DO: open every PR as a draft` / `NEVER: open a non-draft PR` -- same.
+- `DO: run the tests before pushing` / `NEVER: push without running the tests` -- same.
 
 One that passes:
 
@@ -76,7 +76,7 @@ Korean stays for five cases:
 
 1. A runtime string a person reads (a message the tool prints, a document the user opens).
 2. An identifier that is already Korean.
-3. A trigger phrase the user types, such as `시말서`.
+3. A trigger phrase the user types, such as `PR 올려줘`.
 4. A Korean-language specimen the rule is teaching about.
 5. A Korean writing-style term, glossed in English at first use -- `번역체 (translationese)`.
 
@@ -94,7 +94,6 @@ A brief for a subagent or second agent carries five things: the goal, a pass/fai
 
 - Keep the upstream text in one file with its version noted, and put local adaptations in a separate overlay file, so a refresh is a file replace that cannot overwrite them; keep user-owned config, maps and secrets outside the vendored directory.
 - Where an upstream step needs a capability this harness lacks, write one line `Skipped: <step>. <reason>.` and go on, leaving a labelled placeholder when a later step consumes that step's output.
-- Measure whether the ported text changes behavior with skill `blind-eval`: candidates get an organic task in a sanitized copy, never the words eval or candidate, and the author reads the raw outputs.
 - Prove the install after the rebuild with a fresh headless `claude -p` in a scratch directory asked whether the skill is available; the skill list of the session that wrote it does not count.
 
 ## Applying this to a whole file

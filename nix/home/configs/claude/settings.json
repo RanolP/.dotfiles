@@ -53,7 +53,6 @@
     "simplify": "name-only",
     "apology": "user-invocable-only",
     "시말서": "user-invocable-only",
-    "one-domain": "user-invocable-only",
     "claude-hook-management": "user-invocable-only",
     "humanize-korean": "user-invocable-only",
     "humanize": "user-invocable-only",
@@ -71,7 +70,7 @@
     "wrangler": "user-invocable-only"
   },
   "model": "opus",
-  "outputStyle": "concise-adhd-korean",
+  "outputStyle": "friendly-korean",
   "env": {
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/wayseeker:~/.claude/mods/resources:~/.claude/mods/ask-later:~/.claude/mods/summation-panel:~/.claude/mods/wakatime",
     "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1",
@@ -84,7 +83,7 @@
     "GH_PAGER": "cat",
     "PAGER": "cat"
   },
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "theme": "dark",
   "skipAutoPermissionPrompt": true,
   "autoUpdates": false,
@@ -162,15 +161,6 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/baseline-lock-guard.py"
-          }
-        ]
-      },
-      {
         "matcher": "mcp__.*[Ss]lack.*",
         "hooks": [
           {
@@ -201,10 +191,6 @@
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/mcp-auth-log.py"
-          },
-          {
-            "type": "command",
-            "command": "python3 ~/.claude/hooks/architect-rules.py"
           },
           {
             "type": "command",

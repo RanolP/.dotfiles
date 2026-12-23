@@ -1,12 +1,12 @@
 ---
 name: benchmark-checklist
 description: Vet a performance number before reporting or acting on it -- the claim written first, then seven questions each answered from a run (limiter, tuning parity, physical limits, errors and wrong output, alternating repeat runs, end-to-end share, whether the work happened), and a four-way verdict. Also orders fix hypotheses by the performance mantras.
-when_to_use: When you run a benchmark, report a speedup or regression you measured, compare libraries, configs, models or backends by speed, freeze a hillclimb harness, or put a perf number in a PR body. Invoke before the first measured run.
+when_to_use: When you run a benchmark, report a speedup or regression you measured, compare libraries, configs, models or backends by speed, freeze or put a perf number in a PR body. Invoke before the first measured run.
 ---
 
 # Benchmark checklist
 
-Use this whenever you produce a performance number: a PR's before and after, a regression claim, a hillclimb harness, a library, config, model or backend choice, or an eval throughput. Answer every question from a run you made, never from reading the code. It carries the (baseline) rule pointed to from `AGENTS.md`: start an experiment from the production shape (batch size, model, effort) and report gains against it; before explaining a speed number, name the resource bounding it from counters taken during the run (`nvidia-smi`, `top`, I/O wait, a profiler) (`docs/src/agent-incidents.md`, 2026-10-06 and 2026-11-23, both misread speed numbers).
+Use this whenever you produce a performance number: a PR's before and after, a regression claim, a library, config, model or backend choice, or an eval throughput. Answer every question from a run you made, never from reading the code. Start an experiment from the production shape (batch size, model, effort) and report gains against it; before explaining a speed number, name the resource bounding it from counters taken during the run (`nvidia-smi`, `top`, I/O wait, a profiler) (`docs/src/agent-incidents.md`, 2026-10-06 and 2026-11-23, both misread speed numbers).
 
 A quick ballpark the user asked for takes one run: still answer questions 4 and 7, say it is one run, and run the rest only when that run looks wrong. A choice between options always gets the full checklist, because the user adopts the winner.
 
@@ -28,7 +28,7 @@ A quick ballpark the user asked for takes one run: still answer questions 4 and 
 
 ## Ordering fix hypotheses: the performance mantras
 
-When the number is what you want to improve (a perf fix, a hillclimb attempt, the performance path of skill `diagnose`), take hypotheses in Brendan Gregg's order, cheapest structural win first:
+When the number is what you want to improve (a perf fix), take hypotheses in Brendan Gregg's order, cheapest structural win first:
 
 1. Don't do it -- remove work whose result nothing uses rather than making it cheaper.
 2. Do it, but don't do it again.
@@ -38,7 +38,7 @@ When the number is what you want to improve (a perf fix, a hillclimb attempt, th
 6. Do it concurrently.
 7. Do it cheaper.
 
-For a one-off fix, stop at the earliest mantra that meets the target. A hillclimb borrows only the order, since its own stop predicate governs when it ends.
+For a one-off fix, stop at the earliest mantra that meets the target.
 
 ## Report
 
@@ -46,10 +46,6 @@ For a one-off fix, stop at the earliest mantra that meets the target. A hillclim
 - Give the number with its unit, the run count, the range and the limiter -- "p50 41 ms -> 33 ms, median of 7 runs per side, range 32 to 35 ms after, bound by JSON parsing on one core".
 - Call the verdict inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when questions 4 and 7 went unchecked, and name which gap it was.
 - Keep a PR body to one primary number; put the runs, range and limiter evidence in a linked artifact or notes file the reader can reach.
-
-## With skill `hillclimb`
-
-Vet the hillclimb harness with this checklist before freezing it. The frozen harness then prints its error and work counts, so each keep-or-revert answers questions 4 and 7 for free, and its "median of N" follows question 5 (N >= 5, sides alternating).
 
 ---
 

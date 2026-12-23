@@ -2,80 +2,23 @@ version = 1
 
 [[annotations]]
 path = [
-    "nix/home/configs/.agents/skills/diagnose/SKILL.md",
     ".claude/skills/update/SKILL.md",
     ".agents/skills/update",
     "nix/home/configs/.agents/skills/record-replay/SKILL.md",
-    "nix/home/configs/.agents/skills/tdd/SKILL.md",
-    "nix/home/configs/.agents/skills/grill-me/SKILL.md",
-    "nix/home/configs/.agents/skills/prototype/SKILL.md",
-    "nix/home/configs/.agents/skills/zoom-out/SKILL.md",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 Matt Pocock", "2026 RanolP"]
-SPDX-License-Identifier = "MIT"
-
-# Vendored verbatim from github.com/qdhenry/Claude-Command-Suite (MIT per its README).
-[[annotations]]
-path = [
-    "nix/home/configs/.agents/skills/remove-dead-code/SKILL.md",
-    "nix/home/configs/.agents/skills/remove-dead-code/references/agent-coordination.md",
-    "nix/home/configs/.agents/skills/remove-dead-code/references/detection-patterns.md",
-    "nix/home/configs/.agents/skills/remove-dead-code/workflows/remove-dead-code.md",
-    "nix/home/configs/.agents/skills/remove-dead-code/workflows/scan-dead-code.md",
-    "nix/home/configs/.agents/skills/remove-dead-code/workflows/validate-removal.md",
-    "nix/home/configs/.agents/skills/audit-env-variables/SKILL.md",
-    "nix/home/configs/.agents/skills/audit-env-variables/references/service-patterns.md",
-    "nix/home/configs/.agents/skills/audit-env-variables/templates/env-audit-report.md",
-]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "qdhenry and Claude-Command-Suite contributors"
-SPDX-License-Identifier = "MIT"
-
-# Vendored from github.com/seochecks-ai/slopless (MIT); CLI invocation adapted to global install.
-[[annotations]]
-path = ["nix/home/configs/.agents/skills/slopless/SKILL.md"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "seochecks-ai and slopless contributors"
 SPDX-License-Identifier = "MIT"
 
 # Adapted (not verbatim) from pstack 0.15.48, github.com/cursor/plugins/tree/main/pstack (MIT);
 # each SKILL.md footer names the upstream skills it draws on.
 [[annotations]]
 path = [
-    "nix/home/configs/.agents/skills/correct/SKILL.md",
-    "nix/home/configs/.agents/skills/create-verification-skill/SKILL.md",
-    "nix/home/configs/.agents/skills/hillclimb/SKILL.md",
-    "nix/home/configs/.agents/skills/typescript-types/SKILL.md",
-    "nix/home/configs/.agents/skills/typescript-types/references/patterns.md",
-    "nix/home/configs/.agents/skills/reframe/SKILL.md",
-    "nix/home/configs/.agents/skills/why/SKILL.md",
-    "nix/home/configs/.agents/skills/create-verification-skill/references/verify-existing-fix.md",
-    "nix/home/configs/.agents/skills/github-master/guides/babysit.md",
+    "nix/home/configs/.agents/skills/land-pr/SKILL.md",
     "nix/home/configs/.agents/skills/quint-verify/references/persistent.md",
-    "nix/home/configs/.agents/skills/github-master/guides/shipping.md",
-    "nix/home/configs/.agents/skills/github-master/scripts/watch-pr",
-    "nix/home/configs/.agents/skills/bro/SKILL.md",
-    "nix/home/configs/.agents/skills/how/SKILL.md",
-    "nix/home/configs/.agents/skills/in-your-own-words/SKILL.md",
-    "nix/home/configs/.agents/skills/sharpen/SKILL.md",
-    "nix/home/configs/.agents/skills/skill-help/SKILL.md",
-    "nix/home/configs/.agents/skills/teach/SKILL.md",
-    "nix/home/configs/.agents/skills/blind-eval/SKILL.md",
-    "nix/home/configs/.agents/skills/build-the-lever/SKILL.md",
-    "nix/home/configs/.agents/skills/decision-log/SKILL.md",
-    "nix/home/configs/.agents/skills/decision-log/scripts/log.sh",
-    "nix/home/configs/.agents/skills/overnight/SKILL.md",
-    "nix/home/configs/.agents/skills/refactor/SKILL.md",
-    "nix/home/configs/.agents/skills/create-verification-skill/references/maintain.md",
+    "nix/home/configs/.agents/skills/land-pr/scripts/watch-pr",
     "nix/home/configs/.agents/skills/worktree/scripts/worktree-audit.sh",
-    "nix/home/configs/.agents/skills/diagnose/references/runtime-forensics.md",
-    "nix/home/configs/.agents/skills/diagnose/references/trace-forensics.md",
-    "nix/home/configs/.agents/skills/ketchup/SKILL.md",
-    "nix/home/configs/.agents/skills/pause-resume/SKILL.md",
-    "nix/home/configs/.agents/skills/arena/SKILL.md",
     "nix/home/configs/.agents/skills/benchmark-checklist/SKILL.md",
-    "nix/home/configs/.agents/skills/interrogate/SKILL.md",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 Lauren Tan", "2026 RanolP"]
@@ -115,13 +58,6 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 The Quint contributors", "2026 RanolP"]
 SPDX-License-Identifier = "Apache-2.0 AND MIT"
 
-# YAGNI ladder ("lazy senior dev") rules adapted from github.com/DietrichGebert/ponytail (MIT).
-[[annotations]]
-path = ["nix/home/configs/claude/CLAUDE.md"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = ["2026 DietrichGebert", "2026 RanolP"]
-SPDX-License-Identifier = "MIT"
-
 # Section 3 is the Korean prose ruleset from github.com/snflkd/fluent-korean (MIT),
 # file plugins/fluent-korean/output-styles/fluent-korean.md as fetched from main on
 # 2026-09-03, sha256 ce5aa71e58371e3fc02ff8cb165e07c9234f5166f6541423a91cc4cb40878975.
@@ -133,25 +69,19 @@ SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [
-    "nix/home/configs/.agents/skills/git-master/SKILL.md",
+    "nix/home/configs/.agents/skills/open-pr/SKILL.md",
+    "nix/home/configs/.agents/skills/open-pr/example.md",
     ".claude/skills/authorized-push/SKILL.md",
     ".agents/skills/authorized-push",
-    "nix/home/configs/.agents/skills/github-master/SKILL.md",
     "nix/home/configs/.agents/skills/jira-master/SKILL.md",
     "nix/home/configs/.agents/skills/slack-messaging/SKILL.md",
     "nix/home/configs/.agents/skills/component-pixel-review/**",
     "nix/home/configs/.agents/skills/design-review/**",
     "nix/home/configs/.agents/skills/artificier-comparison/**",
-    "nix/home/configs/.agents/skills/github-master/guides/pr.md",
-    "nix/home/configs/.agents/skills/github-master/guides/pr-body-examples.md",
-    "nix/home/configs/.agents/skills/github-master/guides/issue.md",
     "nix/home/configs/.agents/skills/worktree/SKILL.md",
-    "nix/home/configs/.agents/skills/copy-sync/SKILL.md",
     "nix/home/configs/.agents/skills/modularize-by-domain/SKILL.md",
     "nix/home/configs/.agents/skills/metro-wait/SKILL.md",
-    "nix/home/configs/.agents/skills/patch-review/SKILL.md",
     "nix/home/configs/.agents/skills/quint-verify/references/worked-example.md",
-    "nix/home/configs/.agents/skills/want-exit/SKILL.md",
     "nix/home/configs/.agents/skills/visual-explainer/diagram-visualizer/template.html",
     "nix/home/configs/.agents/skills/visual-explainer/timeline-visualizer/README.md",
     "nix/home/configs/.agents/skills/visual-explainer/code-visualizer/README.md",
@@ -212,14 +142,6 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 RanolP", "2016-present Sven Greb"]
 SPDX-License-Identifier = "MIT"
 
-# Original prose; the failure taxonomy is credited to Justin Le,
-# blog.jle.im/entry/llms-and-haskell-1-constraint-evading-behavior.html
-[[annotations]]
-path = ["nix/home/configs/.agents/skills/constraint-evasion/SKILL.md"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 RanolP"
-SPDX-License-Identifier = "MIT"
-
 [[annotations]]
 path = [
     "nix/home/configs/claude/hooks/bash-guards.py",
@@ -236,7 +158,6 @@ path = [
     "nix/home/configs/claude/hooks/sim-boot-guard.py",
     "nix/home/configs/claude/hooks/rex-project-theme.py",
     "nix/home/configs/claude/hooks/slack-subagent-guard.py",
-    "nix/home/configs/claude/hooks/baseline-lock-guard.py",
     "scripts/skills-check.py",
     "nix/home/configs/claude/harness-stats.py",
     "nix/home/configs/claude/test_harness_stats.py",
@@ -289,17 +210,13 @@ path = [
     "nix/home/configs/claude/mods/wakatime/hooks/register.ts",
     "nix/home/configs/claude/mods/wakatime/tests/wakatime.test.ts",
     "nix/home/configs/claude/hooks/mcp-auth-log.py",
-    "nix/home/configs/claude/hooks/architect-rules.py",
     "nix/home/configs/.agents/skills/prompt-authoring/SKILL.md",
-    "nix/home/configs/.agents/skills/rule-write/SKILL.md",
     "nix/home/configs/.agents/skills/ui-automation/SKILL.md",
     ".claude/skills/claude-hook-management/SKILL.md",
     ".agents/skills/claude-hook-management",
     ".claude/skills/memory-review/SKILL.md",
+    ".claude/skills/memory-review/mine-corrections.py",
     ".agents/skills/memory-review",
-    "nix/home/configs/.agents/skills/correct/mine-corrections.py",
-    ".claude/skills/dotfiles-evolve/SKILL.md",
-    ".agents/skills/dotfiles-evolve",
     "nix/home/configs/.agents/skills/articulate/SKILL.md",
     "nix/home/configs/.agents/skills/articulate/transports/github-pr-body.md",
     "nix/home/configs/.agents/skills/articulate/transports/vitepress-docs.md",
@@ -308,6 +225,7 @@ path = [
     "nix/home/configs/.agents/skills/apology/SKILL.md",
     "nix/home/configs/claude/hooks/apology-leak-guard.py",
     "nix/home/configs/bin/fast-apply",
+    "nix/home/configs/.agents/skills/copy-sync/SKILL.md",
     "nix/home/configs/bin/copy-sync-check",
     "nix/home/configs/bin/rex-project-theme",
     "nix/home/configs/claude/mcp.json",
@@ -337,7 +255,6 @@ path = [
     "nix/home/configs/claude/agents/code-reviewer.md",
     "nix/home/configs/claude/agents/oracle.md",
     "nix/home/configs/claude/agents/goldfish.md",
-    "nix/home/configs/claude/agents/planner.md",
     "nix/home/configs/claude/agents/efficient-worker.md",
     "nix/home/configs/claude/agents/reverse-engineer.md",
     "nix/home/configs/claude/shared/style-rules.md",
@@ -405,20 +322,6 @@ path = ["nix/home/configs/jira-cli/adf-schema-56.7.3.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Atlassian Pty Ltd"
 SPDX-License-Identifier = "Apache-2.0"
-
-# Vendored verbatim from https://github.com/jakubkrehel/skills (skills/teardown) at commit 592aedc (v1.17.0).
-[[annotations]]
-path = ["nix/home/configs/.agents/skills/teardown/**"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Jakub Krehel"
-SPDX-License-Identifier = "MIT"
-
-# Vendored verbatim from https://github.com/janestreet/agent_skills (socratic-tutor/SKILL.md) at commit 469868f.
-[[annotations]]
-path = ["nix/home/configs/.agents/skills/socratic-tutor/**"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2026 Jane Street Group, LLC <opensource-contacts@janestreet.com>"
-SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [

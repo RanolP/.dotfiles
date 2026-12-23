@@ -76,4 +76,4 @@ Before claiming a repro or a fix from media, hand only the files plus a one-line
 
 The same shape applies with no special tooling: put the curl calls, the payload, or the input sequence in a file, and run the file. A shell script committed beside the code beats a command you will retype from memory.
 
-`ui-automation` covers how to batch a flow you are walking now; this skill covers turning that flow into a file. `diagnose` Phase 1 treats a replayable scenario as the feedback loop it asks you to build.
+`ui-automation` covers how to batch a flow you are walking now; this skill covers turning that flow into a file.

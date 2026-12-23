@@ -19,7 +19,6 @@ GUARDS = (
     "gui-launch-guard.py",
     "sim-boot-guard.py",
     "leak-guard.py",
-    "baseline-lock-guard.py",
 )
 
 

@@ -17,9 +17,8 @@ do -i { mkdir $'($home)/.claude/rules' }
 do -i { mkdir $'($home)/.claude/skills' }
 do -i { mkdir $'($home)/.claude/mods' }
 
-echo $"     (ansi blue)Merge(ansi reset) CLAUDE.md from shared AGENTS.md + claude-specific rules"
-let merged = (open --raw $'($nix)/.agents/AGENTS.md') + "\n" + (open --raw $'($nix)/claude/CLAUDE.md')
-$merged | save -f $'($home)/.claude/CLAUDE.md'
+echo $"     (ansi blue)Copy(ansi reset) CLAUDE.md from shared AGENTS.md"
+open --raw $'($nix)/.agents/AGENTS.md' | save -f $'($home)/.claude/CLAUDE.md'
 
 # Claude Code rewrites settings.json at runtime, so a symlink would get
 # clobbered into a regular file on the next write -- keep a plain copy. The nix
@@ -44,16 +43,16 @@ echo $"     (ansi blue)Generate(ansi reset) settings.json \(Windows-adapted from
 # Mirrors claudeOutputStyle in nix/home/default.nix: same frontmatter, then the
 # shared output-manner body. settings.json's "outputStyle" names this file, and
 # a missing file silently falls back to the default style.
-echo $"     (ansi blue)Generate(ansi reset) output style concise-adhd-korean"
+echo $"     (ansi blue)Generate(ansi reset) output style friendly-korean"
 do -i { mkdir $'($home)/.claude/output-styles' }
 let style_header = "---
-name: concise-adhd-korean
-description: ADHD 독자에 맞춘 한국어 문체와 간결한 보고 규칙을 합친 출력 스타일이다. 코딩 지침을 유지한다.
+name: friendly-korean
+description: 다정한 동료처럼 쉬운 한국어로 말하는 출력 스타일이다. 코딩 지침을 유지한다.
 keep-coding-instructions: true
 ---
 
 "
-($style_header + (open $'($nix)/.agents/output-manner.md' --raw)) | save -f $'($home)/.claude/output-styles/concise-adhd-korean.md'
+($style_header + (open $'($nix)/.agents/output-manner.md' --raw)) | save -f $'($home)/.claude/output-styles/friendly-korean.md'
 
 echo $"     (ansi blue)Copy(ansi reset) statusline.js"
 do -i { cp --force $'($local)/statusline.js' $'($home)/.claude/statusline.js' }
@@ -88,7 +87,7 @@ for agent in (ls ($'($nix)/claude/agents/*.md' | into glob)) {
 }
 
 # Local skills: each is a directory under the shared .agents/skills tree.
-# The vendored ones (skill-creator, notion-cli, ...) are fetched below.
+# The vendored ones (skill-creator, ...) are fetched below.
 echo $"     (ansi blue)Copy(ansi reset) skills"
 for skill in (ls ($'($nix)/.agents/skills/*' | into glob) | where type == dir) {
     let name = ($skill.name | path basename)
@@ -137,18 +136,6 @@ def must-contain [file: string, needle: string] {
 print $"     (ansi blue)Fetch(ansi reset) vendored skills"
 let anthropics = (fetch-repo anthropics skills)
 put-skill skill-creator $'($anthropics)/skills/skill-creator'
-let notion = (fetch-repo makenotion skills)
-put-skill notion-cli $'($notion)/skills/notion-cli'
-let typesafe = (fetch-repo typesafe-ai skills)
-put-skill typesafe-ai $'($typesafe)/skills/typesafe-ai'
-
-# nix: sed 's|${CLAUDE_PLUGIN_ROOT}|<store>/plugin|g' on the plugin's search
-# SKILL.md. The store path becomes the cached checkout's plugin directory.
-let supermemory = (fetch-repo supermemoryai claude-supermemory)
-let sm_dest = (put-skill supermemory-search $'($supermemory)/plugin/skills/supermemory-search')
-let sm_file = $'($sm_dest)/SKILL.md'
-(open --raw $sm_file | str replace --all '${CLAUDE_PLUGIN_ROOT}' $'($supermemory)/plugin') | save -f $sm_file
-must-contain $sm_file $'($supermemory)/plugin'
 
 # nix: sed on SKILL.md so the CLI runs as the mise-pinned binary, not npx.
 let mwg = (fetch-repo GoogleChrome modern-web-guidance)
@@ -177,6 +164,10 @@ def retired [repo_dir: string] {
     | where {|n| not ($nu.home-dir | path join '.dotfiles' $repo_dir $n | path exists) }
 }
 echo $"     (ansi blue)Remove(ansi reset) retired hooks, agents and skills"
+# These never had a directory in this repo, so git history cannot name them.
+for n in [notion-cli typesafe-ai supermemory-search] {
+    do -i { rm -rf $'($home)/.claude/skills/($n)' }
+}
 for r in [
     [repo_dir dest];
     ['nix/home/configs/claude/hooks' 'hooks']

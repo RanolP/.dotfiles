@@ -26,37 +26,6 @@ let
     stripRoot = false;
   };
 
-  # Official Notion agent skills; only notion-cli exists so far. Declarative
-  # equivalent of `npx skills add makenotion/skills --skill notion-cli`.
-  notionSkills = pkgs.fetchFromGitHub {
-    owner = "makenotion";
-    repo = "skills";
-    rev = "423af2bf546cd0354e5cc871017251945d9ad14f";
-    hash = "sha256-rzT+jXI+hwoXvqS/ln6PT2juxzFsDoKGIOygkJWCM94=";
-  };
-
-  # TypeSafe (Jev) agent skill. Declarative equivalent of
-  # `npx skills add typesafe-ai/skills --skill typesafe-ai`.
-  typesafeSkills = pkgs.fetchFromGitHub {
-    owner = "typesafe-ai";
-    repo = "skills";
-    rev = "65a39f393687675ce170e6094757de20370365b9";
-    hash = "sha256-Lh2Y90TFv+njKqo/g5WXEHw0Rk1jQSH5POqKtrvy5kM=";
-  };
-
-  # Supermemory, manual-search-only. The plugin is disabled in settings.json:
-  # its SessionStart/UserPromptSubmit hooks inject recall context into every
-  # request, Claude Code has no per-hook disable, and the plugin's own
-  # injectProfile flag is dead config in v0.0.9. Only the search skill is
-  # vendored here; auth still reads ~/.supermemory-claude/credentials.json.
-  # Note: with the plugin's Stop hook gone, sessions are no longer auto-saved,
-  # so search only covers memories accumulated up to the disable date.
-  supermemoryPlugin = pkgs.fetchFromGitHub {
-    owner = "supermemoryai";
-    repo = "claude-supermemory";
-    rev = "42cc164e8f8f0f8485184c0db5d8d6723ad1fac1"; # v0.0.9
-    hash = "sha256-n+UjPRToN7OHWB1gXXu/+p8AuC41PkKAOTo9s5H9EA8=";
-  };
   # The CLI is the mise-pinned `npm:modern-web-guidance`; upstream SKILL.md runs
   # it through `npx ... @latest`, so rewrite those calls to the pinned binary.
   # The greps fail the build if an upstream rewording slips past the sed.
@@ -81,12 +50,6 @@ let
     grep -q '^modern-web-guidance search ' $out/SKILL.md
     grep -q '^modern-web-guidance retrieve ' $out/SKILL.md
   '';
-  supermemorySearchSkill = pkgs.runCommand "supermemory-search-skill" { } ''
-    mkdir -p $out
-    sed 's|''${CLAUDE_PLUGIN_ROOT}|${supermemoryPlugin}/plugin|g' \
-      ${supermemoryPlugin}/plugin/skills/supermemory-search/SKILL.md > $out/SKILL.md
-  '';
-
   # The vendored choco-pi tree, deployed to ~/.pi/agent/vendor/choco-pi where
   # configs/pi/settings.json points its relative `packages` entries (the review
   # extension writes its data under ~/.pi/agent/choco-pi, so the tree stays out
@@ -147,38 +110,30 @@ let
       done
     '';
 
+  # Always-loaded rules for both tools. Every byte is paid on every request, so
+  # the build fails past the limit instead of letting the file grow back.
   sharedAgentRules = ./configs/.agents/AGENTS.md;
-  claudeSpecificRules = ./configs/claude/CLAUDE.md;
-  # Claude Code warns once ~/.claude/CLAUDE.md passes 40.0k chars, and every
-  # byte here is paid on every prompt. stringLength counts bytes, which is >=
-  # chars, so the check errs on the safe side.
-  claudeUserRulesText =
-    (builtins.readFile sharedAgentRules) + "\n" + (builtins.readFile claudeSpecificRules);
-  claudeUserRulesLimit = 40000;
+  claudeUserRulesLimit = 6000;
   claudeUserRules =
     let
-      size = builtins.stringLength claudeUserRulesText;
+      size = builtins.stringLength (builtins.readFile sharedAgentRules);
     in
     if size > claudeUserRulesLimit then
-      throw "~/.claude/CLAUDE.md would be ${toString size} bytes, over the ${toString claudeUserRulesLimit}-byte limit (Claude Code warns at 40.0k chars). Shrink nix/home/configs/.agents/AGENTS.md + nix/home/configs/claude/CLAUDE.md: move skill-scoped detail into its skill and incident narrative into docs/src/agent-incidents.md (see the repo AGENTS.md rule on the two always-loaded rules files)."
+      throw "nix/home/configs/.agents/AGENTS.md is ${toString size} bytes, over the ${toString claudeUserRulesLimit}-byte limit. Keep only what goes wrong without it; see docs/src/harness.md."
     else
-      pkgs.writeText "CLAUDE.md" claudeUserRulesText;
+      sharedAgentRules;
 
   # Response-shape rules, held apart from the rules files because the two tools
   # consume them differently. Claude has an output style layer whose whole body
   # is inserted into the system prompt and which wins over general formatting
   # guidance; Codex has no such layer, so the same body is appended to its
-  # AGENTS.md. Editing this one file moves both. Its plain-reporting rules
-  # merge the `claude` 2.1.280 builtin Concise style, the default prompt's
-  # flag-gated "Communicating with the user" (`basalt_cove`) and "Writing for
-  # the user" (`tengu_willow_tern`) sections, and the responsive-mode phrase
-  # ban, extended to Korean.
+  # AGENTS.md. Editing this one file moves both.
   outputManner = ./configs/.agents/output-manner.md;
-  claudeOutputStyle = pkgs.writeText "concise-adhd-korean.md" (
+  claudeOutputStyle = pkgs.writeText "friendly-korean.md" (
     ''
       ---
-      name: concise-adhd-korean
-      description: ADHD 독자에 맞춘 한국어 문체와 간결한 보고 규칙을 합친 출력 스타일이다. 코딩 지침을 유지한다.
+      name: friendly-korean
+      description: 다정한 동료처럼 쉬운 한국어로 말하는 출력 스타일이다. 코딩 지침을 유지한다.
       keep-coding-instructions: true
       ---
 
@@ -217,9 +172,8 @@ let
   '';
   localSkill = name: "${checkedSkills}/${name}";
   skills = {
-    git-master = localSkill "git-master";
-    copy-sync = localSkill "copy-sync";
-    github-master = localSkill "github-master";
+    open-pr = localSkill "open-pr";
+    land-pr = localSkill "land-pr";
     jira-master = localSkill "jira-master";
     component-pixel-review = localSkill "component-pixel-review";
     design-review = localSkill "design-review";
@@ -227,62 +181,21 @@ let
     reverse-engineer-anything = localSkill "reverse-engineer-anything";
     slack-messaging = localSkill "slack-messaging";
     worktree = localSkill "worktree";
-    want-exit = localSkill "want-exit";
-    one-domain = localSkill "one-domain";
-    diagnose = localSkill "diagnose";
-    tdd = localSkill "tdd";
-    grill-me = localSkill "grill-me";
-    prototype = localSkill "prototype";
-    zoom-out = localSkill "zoom-out";
     articulate = localSkill "articulate";
     modularize-by-domain = localSkill "modularize-by-domain";
-    slopless = localSkill "slopless";
-    remove-dead-code = localSkill "remove-dead-code";
-    audit-env-variables = localSkill "audit-env-variables";
-    website-explainer = localSkill "website-explainer";
     visual-explainer = localSkill "visual-explainer";
-    patch-review = localSkill "patch-review";
-    constraint-evasion = localSkill "constraint-evasion";
-    correct = localSkill "correct";
-    create-verification-skill = localSkill "create-verification-skill";
     prompt-authoring = localSkill "prompt-authoring";
-    rule-write = localSkill "rule-write";
     ui-automation = localSkill "ui-automation";
     record-replay = localSkill "record-replay";
     metro-wait = localSkill "metro-wait";
     quint-verify = localSkill "quint-verify";
-    teardown = localSkill "teardown";
-    hillclimb = localSkill "hillclimb";
-    typescript-types = localSkill "typescript-types";
-    reframe = localSkill "reframe";
-    why = localSkill "why";
+    copy-sync = localSkill "copy-sync";
     apology = localSkill "apology";
-    socratic-tutor = localSkill "socratic-tutor";
-    bro = localSkill "bro";
-    how = localSkill "how";
-    in-your-own-words = localSkill "in-your-own-words";
-    sharpen = localSkill "sharpen";
-    teach = localSkill "teach";
-    skill-help = localSkill "skill-help";
-    build-the-lever = localSkill "build-the-lever";
-    refactor = localSkill "refactor";
-    blind-eval = localSkill "blind-eval";
-    decision-log = localSkill "decision-log";
-    overnight = localSkill "overnight";
-    ketchup = localSkill "ketchup";
-    pause-resume = localSkill "pause-resume";
-    benchmark-checklist = localSkill "benchmark-checklist";
-    arena = localSkill "arena";
-    interrogate = localSkill "interrogate";
-    # Same skill under the name the user actually types. Slash-command
-    # resolution uses the linked directory name, so the alias is a second link
-    # to one source, not a copy.
+    # The name the user types.
     "시말서" = localSkill "apology";
+    benchmark-checklist = localSkill "benchmark-checklist";
     skill-creator = "${anthropicsSkills}/skills/skill-creator";
     ego-browser = "${egoBrowserRelease}/agent-skills/ego-browser";
-    notion-cli = "${notionSkills}/skills/notion-cli";
-    typesafe-ai = "${typesafeSkills}/skills/typesafe-ai";
-    supermemory-search = supermemorySearchSkill;
     modern-web-guidance = modernWebGuidanceSkill;
   };
 
@@ -406,12 +319,6 @@ in
         source = ./configs/claude/hooks/ssh-guard.py;
         executable = true;
       };
-      # The Fable-only rules load at SessionStart when the model is Fable, so a
-      # non-Fable session does not carry them in CLAUDE.md.
-      ".claude/hooks/architect-rules.py" = {
-        source = ./configs/claude/hooks/architect-rules.py;
-        executable = true;
-      };
       # Keep 시말서 records in .apologies/ from reaching any outbound channel.
       ".claude/hooks/apology-leak-guard.py" = {
         source = ./configs/claude/hooks/apology-leak-guard.py;
@@ -431,11 +338,6 @@ in
       # Deny Slack write tools when the call comes from a subagent.
       ".claude/hooks/slack-subagent-guard.py" = {
         source = ./configs/claude/hooks/slack-subagent-guard.py;
-        executable = true;
-      };
-      # Deny edits under a directory a baseline run has locked.
-      ".claude/hooks/baseline-lock-guard.py" = {
-        source = ./configs/claude/hooks/baseline-lock-guard.py;
         executable = true;
       };
       # Keep Claude Code's Rex pane tinted for the cwd or file it just touched.
@@ -516,7 +418,7 @@ in
       # One explicit entry per style, never directory recursion: every file here
       # shows up in the /config picker, and settings.json's "outputStyle" names
       # the one whose body goes resident.
-      ".claude/output-styles/concise-adhd-korean.md".source = claudeOutputStyle;
+      ".claude/output-styles/friendly-korean.md".source = claudeOutputStyle;
       ".pi/agent/vendor/choco-pi".source = piVendor;
       ".gnupg/gpg-agent.conf".source = ./configs/gnupg/gpg-agent.conf;
     }
@@ -527,6 +429,30 @@ in
   # shims on PATH.
   xdg.configFile."opencode/opencode.jsonc".source = ./configs/opencode/opencode.jsonc;
   xdg.configFile."rex/init.lua".source = ./configs/rex/init.lua;
+
+  # This repo is public, so a skill whose existence is private lives in
+  # ~/.claude-personal/private-skills/<name>/ and is only linked from here. A
+  # name this repo already ships wins over the private one.
+  home.activation.privateSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    privSkills="$HOME/.claude-personal/private-skills"
+    for tree in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+      run mkdir -p "$tree"
+      for link in "$tree"/*; do
+        case "$(readlink "$link" || true)" in
+          "$privSkills"/*) [ -e "$link" ] || run rm -f "$link" ;;
+        esac
+      done
+      for dir in "$privSkills"/*/; do
+        [ -f "$dir/SKILL.md" ] || continue
+        dest="$tree/$(basename "$dir")"
+        if [ -e "$dest" ] && [ "$(readlink "$dest" || true)" != "''${dir%/}" ]; then
+          warnEcho "private skill skipped, name already taken: $dest"
+          continue
+        fi
+        run ln -sfn "''${dir%/}" "$dest"
+      done
+    done
+  '';
 
   # Claude Code rewrites ~/.claude/settings.json at runtime (model selection,
   # approved permissions), so it can't be a read-only home.file symlink: the

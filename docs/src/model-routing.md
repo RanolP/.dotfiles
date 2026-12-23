@@ -31,7 +31,7 @@ It scores 95.2% on GraphWalks 256k-1M, against 66.8% for Opus 5.5. On WebExploit
 
 - haiku does mechanical work.
 - sonnet does scoped edits, UI and device driving, and web research that reads untrusted pages. The Sonnet 5.5 card reports a 0.4% prompt-injection attack success rate.
-- opus works only on what needs the main session's own context, such as model-facing prompt text. Hard implementation stays at sonnet with a more detailed brief and more checkpoints, per the role model in [the harness doc](./harness.md). Opus scores 91.2 on ProgramBench.
+- opus works only on what needs the main session's own context, such as model-facing prompt text. Opus scores 91.2 on ProgramBench.
 - Fable is used only through the `oracle` agent.
 
 ## Models left unregistered, and why
@@ -61,9 +61,6 @@ On 2026-11-25, Opus 5.5, `gpt-5.6-sol`, `gpt-6.1-sol`, `gemini-4-argon` and `gem
 
 Every draft gets a fact check against the repo: Opus 5.5 and `gemini-4-argon` each stated one false fact.
 
-## Where the guidance lives
-
-- Claude tier routing, which Codex model takes which unit, and the codex brief format: `nix/home/configs/claude/hooks/architect-rules.py`. In T3 Code a Codex unit goes through `delegate_task`; in any other Claude Code session (Rex) it goes through `t3 thread start`, which starts a top-level T3 Code thread. The `hetero-subagents` mod that ran Codex and Antigravity bridges inside Claude Code was removed on 2026-12-08: T3 Code reaches both providers itself, and a probe run of `t3 thread start --provider codex --wait --json` from a shell with the T3 Code environment variables unset completed in 7.4 s.
-- Dated numbers: this doc.
+## Upkeep
 
 Re-check the cards whenever a vendor ships a model. The promo prices for `gpt-5.6-sol` and `gemini-4-carbon` end on 2026-11-30.

@@ -39,7 +39,7 @@ One dominant type per text; a text that needs two types is two documents linked 
 - The glossary is a footnote: at the bottom, unannounced -- the document opens with content, never a term table or "용어는 아래에 있다".
 - State uses checkboxes where the transport has them: done `- [x]`, remaining `- [ ]`, deferred plans also `- [ ]` so they stay trackable.
 - Watch for: a body that is one telegraphic term-dump ("X = Y" fragments, undefined labels like "Option A", pattern name-drops, glossary-first ordering -- see `prose.md`); status lines mixing done and pending in one sentence -- split them into the checklist; a deferred plan styled like the adopted one -- gate it visibly ("재검토 조건 충족 시").
-- A repo template overrides this order: keep its headers verbatim and fit the sections under them (`github-master` skill, `guides/pr.md`).
+- A repo template overrides this order: keep its headers verbatim and fit the sections under them (skill `open-pr`).
 
 ### Layered design doc -- a system's docs site -- "what does this system guarantee"
 

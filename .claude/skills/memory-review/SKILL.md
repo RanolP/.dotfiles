@@ -1,11 +1,11 @@
 ---
 name: memory-review
-description: Survey the Claude memories saved across every project, plus the user corrections in recent session transcripts that no memory caught, rank them by how much they belong in the shared rules file, and recommend a shortlist to internalize, keep, delete, or hand to `correct` for a guard. Use when the user asks which memories should become rules, wants the memory store cleaned up, or opens `~/.dotfiles` after a stretch of work in other repos.
+description: Survey the Claude memories saved across every project, plus the user corrections in recent session transcripts that no memory caught, rank them by how much they belong in the shared rules file, and recommend a shortlist to internalize, keep, delete, or guard with a hook. Use when the user asks which memories should become rules, wants the memory store cleaned up, or opens `~/.dotfiles` after a stretch of work in other repos.
 ---
 
 # Memory review
 
-Memories are written wherever the work happened, so a correction that applies on every host can sit in one project folder forever. This skill reads the whole store, sorts it by where each memory belongs, and hands the user a ranked shortlist. It recommends; the user picks; `dotfiles-evolve` does the moving.
+Memories are written wherever the work happened, so a correction that applies on every host can sit in one project folder forever. This skill reads the whole store, sorts it by where each memory belongs, and hands the user a ranked shortlist. It recommends; the user picks, then the picked ones move per `docs/src/harness.md`.
 
 Nothing is deleted here. This skill only reads; the transcript pass in step 5 writes its extract to the scratchpad and nowhere else.
 
@@ -62,14 +62,14 @@ Then sort the same rows into three lists, so the user sees what was filtered out
 - **Accept** -- seen in 2+ sessions and would change what a future agent does: the edit and its target file.
 - **Reject** -- a one-off, a detail that drifts (SHA, version, count), or a lesson that changes no behaviour: one-line reason each.
 
-Close with the single highest-value next step: which memory to internalize first, or which correction class to hand to `correct` first, and why that one. Then ask the user one multiple-choice question (4-6 options, multi-select) on which areas they want worked first, plus one free-form question for anything the transcripts did not show.
+Close with the single highest-value next step: which memory to internalize first, or which correction class to fix first, and why that one. Then ask the user one multiple-choice question (4-6 options, multi-select) on which areas they want worked first, plus one free-form question for anything the transcripts did not show.
 
 ## 5. Mine the corrections no memory caught
 
 A correction the agent never saved as a memory is invisible to steps 1-4, and the repeats are exactly those: in the 2026-11-24 mining of 901 user messages, the largest class (8 of 88 corrections) was a mistake the user had already flagged, against a rule that already existed in prose. Sweep the transcripts as a second source:
 
 ```sh
-python3 ~/.claude/skills/correct/mine-corrections.py <scratchpad>/corrections.json --since <YYYY-MM-DD>
+python3 ~/.dotfiles/.claude/skills/memory-review/mine-corrections.py <scratchpad>/corrections.json --since <YYYY-MM-DD>
 ```
 
 - **`--since`** -- the end date of the previous memory-review run, as an absolute date: the user's word, or the `mined <since>..<until>` window an earlier report or commit body recorded (`git -C ~/.dotfiles log -1 --format='%cs %b' --grep='mined '`); else 14 days before today. State the window as the first line of the step 4 report so the next run can start where this one ended.
@@ -82,8 +82,4 @@ python3 ~/.claude/skills/correct/mine-corrections.py <scratchpad>/corrections.js
 - **Cross-check** -- merge the slices and keep a class seen in 2+ slices or 2+ sessions; a lone sighting stays out of the report.
 - **Check the rules** -- grep `~/.claude/CLAUDE.md` and the project's own rules for each kept class, and file it as **Recurring correction** with or without a live rule.
 
-Add the kept classes to the step 4 table, one row each with the count, dates and one quote. Hand corrections and fetchable context to `correct`, which picks the enforcement rung and proves it; route a missed skill to an edit of that skill's `description` or `when_to_use`, the cheapest fix there is; file a preference as a **Global habit**. This skill only ranks.
-
----
-
-*Paired with `dotfiles-evolve`, which performs the move this skill recommends.*
+Add the kept classes to the step 4 table, one row each with the count, dates and one quote. Propose a correction as a rule or, when it guards an irreversible loss, a hook; route a missed skill to an edit of that skill's `description` or `when_to_use`, the cheapest fix there is; file a preference as a **Global habit**. This skill only ranks.

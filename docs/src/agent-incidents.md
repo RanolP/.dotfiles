@@ -246,6 +246,8 @@ The day after the 2026-12-23 rebuild (`a8eff5a`), a session in a work repo that 
 
 The rebuild had dropped the plan, question and correction rules and kept "답을 정할 만큼 읽었으면 그만 읽고 시작한다". Effort went from `high` to `medium` in the same commit, so the two causes are not separated. The first fix proposed was to wait for the user's yes before structural changes. The user rejected it: "묻지 않고 하긴 해야 해. 근데 시발 생각을 하고 해야지". So the rules ask for thinking before acting and add no new question: walk the finished result through every environment first, fix at the layer that causes the problem, rebuild the design on a correction, and answer a question with an answer.
 
+The same session then repeated the habit the rules were meant to stop. The user cited FrontierCode-AA 2.0 as evidence that raising effort changes little, and the agent answered that it had not checked the figures, although the page was public: "?? 확인을 하세요 시발 답답하게 하네 왜 뇌를 안 써 ?". The old wording, "확인하지 못한 것은 못 했다고 말한다", let an agent say so without trying. It now applies only after a real attempt and has to name what was tried. The figures for Opus 5.6 bear the user out: medium 52.9%, high 53.2%, max 50.9%.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

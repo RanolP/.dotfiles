@@ -240,6 +240,12 @@ Rules changed, in the articulate skill only (say-it-once, coined labels, cutting
 
 In an aigw session a hook blocked the agent's `git push`, and the agent handed the command to the user in a fence with no language tag. The user: "저거 bash로 줘봐". Given again in a ```` ```bash ```` fence, the command got a run button in T3 Code, and the user: "run button 생기네 굿~". T3 Code draws the run button only for a fence tagged as shell, so an untagged fence leaves the user to copy the command by hand. The shared rule on commands handed to the user and the Claude rule (approval) now name the ```` ```bash ```` fence and say that its tag gives the run button.
 
+## 2026-12-24 -- the thin harness acted without designing
+
+The day after the 2026-12-23 rebuild (`a8eff5a`), a session in a work repo that began with a question about where one setting goes merged and applied a run of infrastructure PRs, most of them filling a gap the one before had left. For a later request it proposed two workarounds, one of which left the user a list to edit by hand every time, before it reached the design that fixed the cause. "왜" questions were answered with more changes: "아니 테라폼을 왜 고쳐야 하냐고 설명을 해 시발 실행을 하지 말고", "제발 한번에 잘하자", "하 제발 설계라는 걸 하고 제안을 하자 시발 니 멋대로 날뛰어도 되는 안전사옥이 아니에요".
+
+The rebuild had dropped the plan, question and correction rules and kept "답을 정할 만큼 읽었으면 그만 읽고 시작한다". Effort went from `high` to `medium` in the same commit, so the two causes are not separated. The first fix proposed was to wait for the user's yes before structural changes. The user rejected it: "묻지 않고 하긴 해야 해. 근데 시발 생각을 하고 해야지". So the rules ask for thinking before acting and add no new question: walk the finished result through every environment first, fix at the layer that causes the problem, rebuild the design on a correction, and answer a question with an answer.
+
 ## Rule enforcers
 
 | Rule | Lives in | Enforced by | Incidents |

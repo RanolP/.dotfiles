@@ -40,7 +40,7 @@ git rebase --exec '<lint와 타입 검사>' origin/<기본 브랜치>      # 커
 - 앞 커밋이 뒤 커밋의 근거가 되게 놓는다. 실패하는 테스트는 수정 앞에, 삭제는 재구성 앞에, 측정은 최적화 앞에 온다.
 - 기능과 상관없는 파일은 PR에서 뺀다.
 
-가장 가까운 상위 `.nanno-workers.json`에 `"git_push_guard_bypass": true`가 있는 저장소만 기본 브랜치에 바로 커밋하고 push한다.
+가장 가까운 상위 `.nanno-workers.json`에 `"git_push_guard_bypass": true`가 있는 저장소만 기본 브랜치에 바로 커밋하고 push한다. 다른 저장소에서 사용자가 기본 브랜치로 push하라고 시켰으면 그대로 push하고, 훅이 막으며 알려 주는 대로 승인 파일을 쓴 뒤 다시 실행한다.
 
 ## 4. push한다
 

@@ -16,9 +16,16 @@ splits a segment, and it never backtracks -- an earlier regex-based version
 (`OPERATOR_RE` split + `PUSH_CMD_RE` fallback) could ReDoS for minutes on long
 commands whose quoted text contained a shell operator, hanging every Bash call.
 
+A push the user ordered to another branch goes through on a recorded approval:
+the deny reason carries the exact JSON to write, naming the repo, branch and
+commit plus the user's message. The guard then looks that message up in the
+session transcript, so an approval that quotes words the user never sent is
+refused. Whether the words order this push stays the agent's judgment.
+
 Fail-safe: anything we cannot confidently prove targets claude/* exclusively is
 denied. Some exotic push forms are therefore blocked by design.
 """
+import hashlib
 import json
 import os
 import re
@@ -280,9 +287,118 @@ def dest(refspec):
     return refspec.split(":", 1)[1] if ":" in refspec else refspec
 
 
+APPROVALS = os.path.expanduser("~/.local/state/claude/push-approvals")
+
+
+def user_messages(transcript):
+    """{text: row uuid} for every message the user typed in this session.
+
+    Compaction summaries, task notifications and subagent prompts are also stored
+    as user rows, and T3 Code sends its own notices as ordinary prompts, which
+    only their text tells apart.
+    """
+    found = {}
+    try:
+        with open(transcript, encoding="utf-8") as fh:
+            for line in fh:
+                if '"user"' not in line and '"queued_command"' not in line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if any(row.get(k) for k in ("isMeta", "isCompactSummary", "isSidechain")):
+                    continue
+                if row.get("type") == "user" and row.get("promptSource") not in (None, "system"):
+                    content = (row.get("message") or {}).get("content")
+                elif (row.get("attachment") or {}).get("type") == "queued_command":
+                    if row["attachment"].get("commandMode") != "prompt":
+                        continue
+                    content = row["attachment"].get("prompt")
+                else:
+                    continue
+                if isinstance(content, list):
+                    content = "\n".join(b.get("text", "") for b in content if b.get("type") == "text")
+                text = " ".join((content or "").split())
+                if text and text != "Tool loaded." and not text.startswith("Update on pull request #"):
+                    found[text] = row.get("uuid") or ""
+    except (OSError, TypeError):
+        pass
+    return found
+
+
+def decide_by_approval(refused):
+    """Allow the refused push when the user's order for it is on file, else say how to file it."""
+    src, _, branch = refspecs[0].partition(":")
+    branch = (branch or src).removeprefix("refs/heads/")
+    options = [t for t in args if t.startswith("-") and t not in ("-u", "--set-upstream")]
+    # Env assignments and options such as --git-dir or -c can point the push at a
+    # repo or remote other than the one checked here; only `-C <path>` is resolved.
+    plain_git = toks[0] == "git" and all(t == "-C" for t in toks[1:idx:2]) and idx % 2 == 1
+    if (options or len(refspecs) != 1 or not src or src.startswith("+")
+            or branch in ("HEAD", "@") or not plain_git):
+        decide("deny", refused + "\nTo push there on the user's order, use the plain form "
+                       "`git push <remote> <branch>`: one branch, no other options.")
+    messages = user_messages(data.get("transcript_path"))
+    if not messages:
+        decide("deny", refused)
+
+    def git(*argv):
+        try:
+            p = subprocess.run(["git", "-C", target_dir, *argv], capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return p.stdout.strip() if p.returncode == 0 else ""
+
+    repo = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    commit = git("rev-parse", "--verify", "--quiet", src + "^{commit}")
+    if not repo or not commit:
+        decide("deny", refused)
+
+    wanted = {"repo": repo, "remote": positionals[0], "branch": branch, "commit": commit}
+    path = os.path.join(APPROVALS, commit[:12] + ".json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            approval = json.load(fh)
+        message = " ".join(approval["user_message"].split())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        approval, message = {}, ""
+
+    problem = ""
+    if approval:
+        differs = [k for k in wanted if approval.get(k) != wanted[k]]
+        if differs:
+            problem = "The approval on file names a different " + ", ".join(differs) + "."
+        elif message not in messages:
+            problem = "The user_message on file is not a message the user sent in this session."
+        else:
+            key = "\0".join((messages[message], repo, positionals[0], branch))
+            spent = os.path.join(APPROVALS, "spent", hashlib.sha256(key.encode()).hexdigest())
+            try:
+                os.makedirs(os.path.dirname(spent), exist_ok=True)
+                with open(spent, "a+", encoding="utf-8") as fh:
+                    fh.seek(0)
+                    used = fh.read()
+                    if not used:
+                        fh.write(commit)
+            except OSError as exc:
+                decide("deny", "%s The approval could not be recorded: %s" % (refused, exc))
+            if used in ("", commit):
+                decide("allow", "Push of %s to %s approved by the user: %s" % (commit[:12], branch, message))
+            problem = "That message already approved pushing %s here; a new commit needs a new order." % used[:12]
+
+    decide("deny", "\n".join(filter(None, (
+        refused,
+        problem,
+        "If the user ordered this push to %s, write their order to %s and run the same command again:" % (branch, path),
+        json.dumps({**wanted, "user_message": "<the user's whole message, verbatim>"}, ensure_ascii=False, indent=2),
+        "The approval covers this commit only. If no message of theirs orders it, ask them first.",
+    ))))
+
+
 bad = [r for r in refspecs if not dest(r).startswith("claude/")]
 if bad:
-    decide("deny", "Only claude/* branches may be pushed. Offending refspec(s): " + ", ".join(bad))
+    decide_by_approval("Only claude/* branches may be pushed. Offending refspec(s): " + ", ".join(bad))
 
 # `claude/local-dev` clears the claude/* test but must never be published. It is
 # the local checkpoint stack -- a stash replacement that holds a stack instead of

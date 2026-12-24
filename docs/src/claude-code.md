@@ -63,4 +63,4 @@ Revisit if #7442 merges and effort/PR modules land upstream.
 
 ## Hooks
 
-The scripts under `nix/home/configs/claude/hooks/` are registered in `nix/home/configs/claude/settings.json` by event and tool matcher. For example, `git-push-guard.py` restricts pushes to `claude/*` branches unless the repository's explicit local bypass is enabled; `git-integrity-guard.py` separately denies force-push and commit bypass flags.
+The scripts under `nix/home/configs/claude/hooks/` are registered in `nix/home/configs/claude/settings.json` by event and tool matcher. For example, `git-push-guard.py` restricts pushes to `claude/*` branches unless the repository's explicit local bypass is enabled or the user ordered that push. For an ordered push, the denial names an approval file under `~/.local/state/claude/push-approvals/`; the agent writes the user's message there, and the guard checks it against the session transcript. One message approves one commit; `git-integrity-guard.py` separately denies force-push and commit bypass flags.

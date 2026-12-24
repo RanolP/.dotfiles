@@ -1,9 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/mcp.schema.json",
   "mcpServers": {
-    "parallel": {
-      "url": "https://mcp.parallel.ai/mcp?login"
-    },
     "executor": {
       "command": "/Users/ranolp/.local/libexec/executor-mcp-stdio"
     }

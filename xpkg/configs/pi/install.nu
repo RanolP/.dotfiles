@@ -72,5 +72,7 @@ let mcp_repo = (open $'($nix)/pi/mcp.json'
         command: ($nu.current-exe | str replace --all '\' '/')
         args: [$'($home | str replace --all '\' '/')/.dotfiles/xpkg/configs/executor/mcp-stdio.nu']
     })
-let servers = ($mcp_live | get -o mcpServers | default {}) | merge ($mcp_repo.mcpServers)
+# The direct `parallel` entry moved behind `executor`; the merge deletes
+# nothing else, so drop it by name.
+let servers = ($mcp_live | get -o mcpServers | default {} | reject --optional parallel) | merge ($mcp_repo.mcpServers)
 $mcp_live | merge $mcp_repo | upsert mcpServers $servers | to json --indent 2 | save -f $mcp_path

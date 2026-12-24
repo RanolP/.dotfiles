@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "apps": "0.0.1-beta.151",
+    "apps": "0.0.1-beta.160",
     "@modelcontextprotocol/sdk": "1.32.1"
   }
 }

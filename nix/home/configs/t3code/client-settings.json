@@ -40,7 +40,7 @@
   "fontSmoothing": true,
   "persistComposerContextStrip": false,
   "favorites": [],
-  "pullRequestLinksOpenInApp": true,
+  "pullRequestLinksOpenInApp": false,
   "composerRichTextEnabled": true,
   "sendShortcut": "enter",
   "followUpBehavior": "steer",

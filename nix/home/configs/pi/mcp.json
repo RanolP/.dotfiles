@@ -3,7 +3,7 @@
   "mcpServers": {
     "executor": {
       "command": "/Users/ranolp/.local/libexec/executor-mcp-stdio",
-      "description": "Web search and page fetch through Parallel (tools.parallel.web_search, tools.parallel.web_fetch), plus the connected Atlassian, Sentry, Fastmail, Cloudflare and Sosumi (Apple docs) accounts. Find a tool with mcp__executor__search, then run it with mcp__executor__call."
+      "description": "Web search and page fetch through Parallel (tools.parallel.web_search, tools.parallel.web_fetch), plus the connected Atlassian, Sentry, Fastmail, Cloudflare and Sosumi (Apple docs) accounts. Find a tool with mcp__executor__search, then run it with mcp__executor__call({ calls: [{ path, input }] })."
     }
   }
 }

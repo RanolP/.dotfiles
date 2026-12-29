@@ -1,4 +1,6 @@
 {
+  "defaultProvider": "openrouter",
+  "defaultModel": "~deepseek/deepseek-flash-latest",
   "enableInstallTelemetry": false,
   "packages": [
     "./vendor/choco-pi/packages/choco-pi-agents-md",

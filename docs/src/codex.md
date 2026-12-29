@@ -28,6 +28,6 @@ Home Manager links the `code-reviewer`, `oracle`, and `prose-editor` agent defin
 
 Codex runs shared policy scripts through `nix/home/configs/codex/hooks/claude-hook-adapter.py`. `nix/home/configs/codex/config.toml` registers them for Bash and `apply_patch` calls, tool completion, prompt submission, and session stop.
 
-The generated Codex agent instructions combine `nix/home/configs/.agents/AGENTS.md`, `nix/home/configs/codex/AGENTS.md`, and the shared `nix/home/configs/.agents/output-manner.md`. The skills declared in `nix/home/default.nix` are linked for both Codex and Claude Code.
+The generated Codex agent instructions combine `nix/home/configs/.agents/AGENTS.md`, `nix/home/configs/codex/AGENTS.md`, and the shared `nix/home/configs/.agents/output-manner.md`. Pi's `~/.pi/agent/AGENTS.md` combines the two shared files. The skills declared in `nix/home/default.nix` are linked for both Codex and Claude Code.
 
 Home Manager generates the writable Codex config from the repository file during activation and retains local project trust and MCP server entries outside this repository.

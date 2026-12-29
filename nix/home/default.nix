@@ -147,6 +147,10 @@ let
     + "\n"
     + (builtins.readFile outputManner)
   );
+  # Pi has no output style layer either, and reads ~/.pi/agent/AGENTS.md.
+  piAgentRules = pkgs.writeText "AGENTS.md" (
+    (builtins.readFile sharedAgentRules) + "\n" + (builtins.readFile outputManner)
+  );
   codexConfig = pkgs.writeText "codex-config.toml" (
     builtins.replaceStrings
       [ "@codexConfig@" "@dotfilesConfig@" ]
@@ -421,6 +425,7 @@ in
       # the one whose body goes resident.
       ".claude/output-styles/friendly-korean.md".source = claudeOutputStyle;
       ".pi/agent/vendor/choco-pi".source = piVendor;
+      ".pi/agent/AGENTS.md".source = piAgentRules;
       ".gnupg/gpg-agent.conf".source = ./configs/gnupg/gpg-agent.conf;
     }
     skillFiles
@@ -578,6 +583,24 @@ in
     [ -f "$live" ] || live=${pkgs.writeText "pi-settings-empty.json" "{}"}
     if ! run sh -c '${pkgs.jq}/bin/jq -s ".[0] + .[1]" "$1" "$2" > "$0.merged" && chmod 0644 "$0.merged" && mv "$0.merged" "$0"' "$out" "$live" "$repo"; then
       echo "piSettings: jq merge of $live (live) with $repo (repo) into $out failed; see the jq error above. $out is unchanged." >&2
+      rm -f "$out.merged"
+      exit 1
+    fi
+  '';
+
+  # choco-pi-web-access reads ~/.pi/web-search.json and writes its curator
+  # choices back, so merge like settings.json. webSearch.enabled = false keeps
+  # web_search and source_check unregistered: web search goes through executor's
+  # Parallel tools.
+  home.activation.piWebSearch = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    piDir="$HOME/.pi"
+    out="$piDir/web-search.json"
+    repo=${./configs/pi/web-search.json}
+    run mkdir -p "$piDir"
+    live="$out"
+    [ -f "$live" ] || live=${pkgs.writeText "pi-web-search-empty.json" "{}"}
+    if ! run sh -c '${pkgs.jq}/bin/jq -s ".[0] + .[1]" "$1" "$2" > "$0.merged" && chmod 0600 "$0.merged" && mv "$0.merged" "$0"' "$out" "$live" "$repo"; then
+      echo "piWebSearch: jq merge of $live (live) with $repo (repo) into $out failed; see the jq error above. $out is unchanged." >&2
       rm -f "$out.merged"
       exit 1
     fi

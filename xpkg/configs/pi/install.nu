@@ -54,12 +54,24 @@ for dir in [packages/choco-pi-web-access extensions] {
     $hash | save -f $stamp
 }
 
+# Mirrors piAgentRules in nix/home/default.nix.
+print $"     (ansi blue)Merge(ansi reset) AGENTS.md from shared rules + output-manner"
+(open --raw $'($nix)/.agents/AGENTS.md') + "\n" + (open --raw $'($nix)/.agents/output-manner.md') | save -f $'($agent)/AGENTS.md'
+
 # Pi rewrites settings.json at runtime, so keep every key it wrote and put
 # the repo keys on top.
 print $"     (ansi blue)Merge(ansi reset) settings.json"
 let live_path = $'($agent)/settings.json'
 let live = if ($live_path | path exists) { open $live_path } else { {} }
 $live | merge (open $'($nix)/pi/settings.json') | to json --indent 2 | save -f $live_path
+
+# choco-pi-web-access writes its curator choices back to this file, so merge
+# here too. webSearch.enabled = false keeps web_search and source_check
+# unregistered; web search goes through executor's Parallel tools.
+print $"     (ansi blue)Merge(ansi reset) web-search.json"
+let search_path = $'($home)/.pi/web-search.json'
+let search_live = if ($search_path | path exists) { open $search_path } else { {} }
+$search_live | merge (open $'($nix)/pi/web-search.json') | to json --indent 2 | save -f $search_path
 
 # Pi also rewrites mcp.json (exposure and enabled toggles from /mcp, `pi mcp
 # add`), so keep every server it wrote and put the repo's servers on top.
@@ -68,10 +80,10 @@ let mcp_path = $'($agent)/mcp.json'
 let mcp_live = if ($mcp_path | path exists) { open $mcp_path } else { {} }
 # The shared file names the macOS stdio wrapper; Windows runs the nu script.
 let mcp_repo = (open $'($nix)/pi/mcp.json'
-    | update mcpServers.executor {
+    | update mcpServers.executor {|| merge {
         command: ($nu.current-exe | str replace --all '\' '/')
         args: [$'($home | str replace --all '\' '/')/.dotfiles/xpkg/configs/executor/mcp-stdio.nu']
-    })
+    }})
 # The direct `parallel` entry moved behind `executor`; the merge deletes
 # nothing else, so drop it by name.
 let servers = ($mcp_live | get -o mcpServers | default {} | reject --optional parallel) | merge ($mcp_repo.mcpServers)
